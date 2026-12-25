@@ -21,10 +21,12 @@ button,.btn{border-radius:24px}.primary,#snap,#upload{background:#acf36b;color:#
 article{border-radius:13px;transition:box-shadow .16s}article:hover{box-shadow:0 6px 20px #163c2615}.info strong{color:#146539}.pic{background:#edf0eb}.links>*{background:#edf5e9;color:#215b38}.tag.live{background:#cdf6ac;color:#134723}.sticky{background:#f6f7f5}.panel{border-radius:14px}#login{border-top:7px solid #acf36b}#login button{width:100%}#login small{display:block;margin-top:18px}
 @media(max-width:980px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.stats button{padding:10px 8px;gap:4px;flex-wrap:wrap}.stats span{font-size:12px;gap:4px}.stats b{font-size:17px}.stats i{padding:3px}.stats svg{width:16px;height:16px}.tools{padding:9px;margin:14px 0 0}.tools select,.tools input{height:44px}.hero{margin:16px 0}.strip{margin-top:10px}.strip button{padding:10px 6px}.strip button span{display:none}.strip button:first-child{display:none}.hero>.row{gap:6px}.hero button{padding:11px 8px}.logo{font-size:23px}#logout{font-size:13px;padding:9px}#grid{grid-template-columns:repeat(2,minmax(0,1fr))}article,.links>*{min-width:0;overflow-wrap:anywhere}#login{margin:7vh 4vw}nav a{font-size:13px}}
+
+#photosView img,.thumb{cursor:zoom-in}#zoom{border:0;padding:0;background:#111;border-radius:12px;width:min(96vw,1100px);max-width:96vw;color:white}#zoom::backdrop{background:#000b}#zoom img{display:block;width:100%;height:78vh;object-fit:contain;cursor:zoom-in}#zoom div{overflow:auto;max-height:78vh}#zoom img.large{width:180%;height:auto;cursor:zoom-out}#zoom button{color:#183d29;margin:8px}
 </style></head><body>
 <header><div class="logo"><i data-icon="box"></i>Fundus</div><nav id="nav"></nav><div class="row"><button id="reload" aria-label="Bestand neu laden" hidden data-icon="refresh"></button><button id="logout" hidden>Abmelden</button></div></header>
 <p id="msg" role="status"></p>
-<section class="panel" id="login" hidden><h1>Fundus Autoteile</h1><p>Fotografiere deine Artikel am Handy und bearbeite sie am PC weiter.</p><button class="primary" id="google">Mit Google anmelden</button><small>Privater Bestand · Fundus 3.0</small></section>
+<section class="panel" id="login" hidden><h1>Fundus Autoteile</h1><p>Fotografiere deine Artikel am Handy und bearbeite sie am PC weiter.</p><button class="primary" id="google">Mit Google anmelden</button><small>Privater Bestand · Fundus 3.1</small></section>
 <main id="home" hidden>
 <section id="dashboard">
 <div class="row spread hero"><div><h1 id="heading"></h1><p class="muted" id="sub"></p></div><div class="row"><button id="new" data-icon="plus">Inserieren</button><button class="primary" id="snap" data-icon="camera">Fotos hinzufügen</button></div></div>
@@ -34,9 +36,9 @@ article{border-radius:13px;transition:box-shadow .16s}article:hover{box-shadow:0
 <section id="empty" class="panel" hidden><h3>Keine passenden Artikel</h3><p class="muted">Ändere die Filter oder lege einen Artikel an.</p><button id="reset">Alle anzeigen</button></section>
 </section>
 <section id="capture" hidden><button class="close">← Zurück</button><div class="panel"><h2>Fotos in Artikel umwandeln</h2><p class="muted">Jedes Bild wird ein eigener Artikel. Namen kannst du später am PC ergänzen. Für mehrere Ansichten eines Artikels nutze „Inserieren“.</p>
-<label>Bereich<select id="batchType"></select></label><div class="row"><label class="btn primary" data-icon="camera">Kamera<input hidden id="camera" type="file" accept="image/*" capture="environment"></label><label class="btn">Fotos auswählen<input id="gallery" hidden type="file" accept="image/*" multiple></label></div><div id="queue"></div><button id="upload" class="dark" hidden></button></div></section>
+<label>Bereich<select id="batchType"></select></label><div class="row"><label class="btn primary" data-icon="camera">Kamera<input hidden id="camera" type="file" accept="image/*" capture="environment"></label><label class="btn">Fotomediathek<input id="gallery" hidden type="file" accept="image/*" multiple></label></div><div id="queue"></div><button id="upload" class="dark" hidden></button></div></section>
 <form hidden id="editor"><div class="row spread"><button type="button" class="close">← Zurück</button><h2 id="editorTitle"></h2></div>
-<div class="panel"><div id="photosView" class="row"></div><div class="row"><label class="btn" data-icon="camera">Kamera<input hidden id="singleCam" type="file" accept="image/*" capture="environment"></label><label class="btn">Fotos ergänzen<input hidden id="singleFiles" type="file" accept="image/*" multiple></label></div>
+<div class="panel"><div id="photosView" class="row"></div><div class="row"><label class="btn" data-icon="camera">Kamera<input hidden id="singleCam" type="file" accept="image/*" capture="environment"></label><label class="btn">Fotomediathek<input hidden id="singleFiles" type="file" accept="image/*" multiple></label></div>
 <label>Kategorie<select id="kind"></select></label><label>Name (optional)<input id="title" maxlength="130" placeholder="Später benennen"></label>
 <label for="detail" id="detailLabel">Größe und Maße</label><input id="detail" aria-labelledby="detailLabel">
 <label>Beschreibung<textarea rows="4" id="note" placeholder="Zustand, Besonderheiten, Mängel"></textarea></label><button type="button" id="generate">Beschreibung erstellen</button>
@@ -46,7 +48,7 @@ article{border-radius:13px;transition:box-shadow .16s}article:hover{box-shadow:0
 <details id="listing"><summary>Plattformen und Ablaufdaten</summary><div><small>Manueller Stand. Trage das tatsächliche Ablaufdatum ein. Drei Tage vorher erscheint die Anzeige unter „Fristen“.</small><div id="markets"></div><button id="more" type="button">＋ Plattform</button></div></details>
 <details open><summary>Anzeige vorbereiten</summary><div><p id="copyText"></p><div class="row" id="copies"></div><div id="downloads" class="row"></div><p class="muted">Text und Fotos übernehmen, dann auf der Plattform veröffentlichen.</p></div></details>
 <div class="row spread sticky"><button type="button" class="close">Abbrechen</button><button class="primary">Artikel speichern</button></div></form></main>
-<script>
+<dialog id="zoom"><button type="button" id="closeZoom">Schließen</button> Zum Zoomen antippen<div><img alt="Foto in Großansicht" id="big"></div></dialog><script>
 const demo=false;
 
 const $=id=>document.getElementById(id),base='https://tvqapoaodyxhjgbqzaev.supabase.co',apikey='sb_publishable_xT0q6i4FduAQzJosP9p3Dg_w9Hnq1H6',fields=['category','title','detail','note','price','stage']
@@ -88,7 +90,7 @@ async function saveSession(data){
 async function clearSession(){
  session=null;items=[];editing=null
  try{localStorage.setItem(sk,'null')}catch{}
- signed.clear();back();$('reload').hidden=true;$('markets').replaceChildren();$('copyText').textContent='';$('downloads').replaceChildren();$('search').value=''
+ $('zoom').close();signed.clear();back();$('reload').hidden=true;$('markets').replaceChildren();$('copyText').textContent='';$('downloads').replaceChildren();$('search').value=''
  $('home').hidden=$('logout').hidden=true;$('login').hidden=false
  await backup('clear')
 }
@@ -275,13 +277,35 @@ function queue(){
  }
  $('upload').hidden=!batch.length;$('upload').textContent=batch.length+' Artikel speichern'
 }
-function preview(p,f){let img=node(p,'img','');img.className='thumb';img.onload=img.onerror=()=>URL.revokeObjectURL(img.src);img.src=URL.createObjectURL(f)}
+function preview(p,f){let img=node(p,'img','');img.className='thumb';img.src=URL.createObjectURL(f);let watcher=new MutationObserver(()=>{if(!img.isConnected){URL.revokeObjectURL(img.src);watcher.disconnect()}});watcher.observe($('home'),{subtree:true,childList:true})}
 $('camera').onchange=$('gallery').onchange=e=>{for(let file of e.target.files)batch.push({file,title:''});e.target.value='';queue()}
 $('upload').onclick=run(async()=>{
  while(batch.length){let q=batch[0];$('msg').textContent='Noch '+batch.length+' zu speichern …'
  await save({kind:$('batchType').value,title:q.title.trim()||blank,detail:'',price:null,stage:'Entwurf',links:[],note:'',cost:null,received:null,sold:null},[q.file]);batch.shift();queue()}
  back();reset();await reload();$('msg').textContent='Fotos als Artikel gespeichert.'
 })
+$('closeZoom').onclick=()=>$('zoom').close()
+$('zoom').onclose=()=>$('big').removeAttribute('src')
+$('big').onclick=e=>e.target.classList.toggle('large')
+for(let parent of ['photosView','queue'])$(parent).addEventListener('click',e=>{
+ if(e.target.tagName!=='IMG'||!e.target.naturalWidth)return
+ let big=$('big');big.className='';big.src=e.target.src;$('zoom').showModal();big.parentNode.scrollTo(0,0)
+})
+for(let id of ['singleFiles','gallery']){
+ let input=$(id)
+ if(navigator.clipboard?.read)btn(input.closest('.row'),'Foto einfügen',async()=>{
+ try{
+ let files=[]
+ for(let item of await navigator.clipboard.read()){
+ let type=item.types.find(t=>['image/png','image/jpeg','image/webp'].includes(t))
+ if(type)files.push(await item.getType(type))
+ }
+ if(!files.length)throw Error()
+ if(id==='gallery'){for(let file of files)batch.push({file,title:''});queue()}
+ else{pendingPics.push(...files);pics()}
+ }catch{alert('Kopiere zuerst ein Bild in der Fotos-App und erlaube das Einfügen.')}
+ })
+}
 function market(name,old){
  let f=node($('markets'),'fieldset','');node(f,'legend',name||'Weitere Plattform')
  function field(t,type='text'){let l=node(f,'label',t),n=node(l,type==='select'?'select':'input','');if(type!=='select')n.type=type;return n}
