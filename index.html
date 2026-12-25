@@ -3,7 +3,7 @@
 *{box-sizing:border-box}body{margin:auto;padding:22px;max-width:880px;background:#f2f3ed;color:#153b35;font:16px/1.45 system-ui}header,nav{display:flex;align-items:center;justify-content:space-between;gap:8px}header{font-weight:900;letter-spacing:3px}h1{font-size:clamp(32px,6vw,48px);letter-spacing:-2px;line-height:1.1}section,article,form{padding:20px;border-radius:20px;background:white;margin:14px 0}form{max-width:570px;margin:auto}input,textarea,select,button{padding:12px;border:1px solid #d5ded6;border-radius:11px;font:inherit;width:100%;margin:5px 0 12px;background:white;color:inherit}button{width:auto;cursor:pointer;font-weight:650}button:disabled{opacity:.5}.main{background:#164a40;color:white}label,small{font-size:14px}#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:14px}article{margin:0;overflow-wrap:anywhere}img{width:80px;height:80px;object-fit:cover;border-radius:9px;margin:3px}article img:first-child{width:100%;height:190px;margin:0}p{white-space:pre-line}#msg{color:#8f421b}h2{margin:6px 0}button+button{margin-left:6px}#login{margin-top:7vh}#login button{width:100%;margin:4px 0}#msg:empty{display:none}
 </style>
 <header>◩ FUNDUS <button hidden id=logout>Abmelden</button></header><p id=msg role=status></p>
-<form id=login><small>PRIVATER BESTAND</small><h1>Ein Platz für<br>deine Stücke.</h1><p>Autoteile, Kleidung und Einzelstücke auf deinem Handy und PC verwalten.</p><label>E-Mail<input id=email type=email autocomplete=username required></label><label>Passwort<input id=pw type=password autocomplete=current-password minlength=10 required></label><button class=main>Anmelden</button><button value=signup>Konto erstellen</button><small>Beim ersten Mal ein Konto mit mindestens 10 Zeichen im Passwort erstellen und die E-Mail bestätigen. Danach hier anmelden.</small></form>
+<form id=login><small>PRIVATER BESTAND</small><h1>Ein Platz für<br>deine Stücke.</h1><p>Autoteile, Kleidung und Einzelstücke auf deinem Handy und PC verwalten.</p><button type="button" id="google" class="main">Mit Google anmelden</button><p>Oder mit E-Mail und Passwort</p><label>E-Mail<input id=email type=email autocomplete=username required></label><label>Passwort<input id=pw type=password autocomplete=current-password minlength=10 required></label><button class=main>Anmelden</button><button value=signup>Konto erstellen</button><small>Beim ersten Mal ein Konto mit mindestens 10 Zeichen im Passwort erstellen und die E-Mail bestätigen. Danach hier anmelden.</small></form>
 <main hidden id=home><h1>Mein Bestand</h1><nav><button id=add class=main>＋ Artikel</button><button id=reload>Aktualisieren</button></nav>
 <form hidden id=edit><h2 id=heading></h2>
 <label>Kategorie<select id=category><option>Autoteil</option><option>Kleidung</option><option>Custom-Hose</option></select></label>
@@ -30,8 +30,11 @@ $('login').onsubmit=run(async e=>{
 let signup=e.submitter?.value==='signup'
 let result=await api('/auth/v1/'+(signup?'signup':'token?grant_type=password'),'POST',{email:$('email').value.trim(),password:$('pw').value})
 if(!result.access_token){$('msg').textContent='Bitte Bestätigungslink in deiner E-Mail öffnen und danach hier anmelden.';return}
-session=result;$('pw').value='';$('login').hidden=true;$('home').hidden=$('logout').hidden=false;await reload()
+await enter(result)
 })
+async function enter(result){
+session=result;$('pw').value='';$('login').hidden=true;$('home').hidden=$('logout').hidden=false;await reload()
+}
 $('logout').onclick=async()=>{try{await api('/auth/v1/logout?scope=local','POST')}finally{location.reload()}}
 async function reload(){items=await api('/rest/v1/fundus_items?select=*&order=created_at.desc');render()}
 $('reload').onclick=run(reload)
@@ -60,4 +63,23 @@ let result=await api('/rest/v1/fundus_items'+(editing?'?id=eq.'+editing.id+'&rev
 if(!result.length)throw Error('Artikel wurde geändert. Bitte aktualisieren und neu öffnen.')
 $('edit').hidden=true;await reload()
 })
+const callbackUrl='https://marisvth.github.io/fundus-web/'
+const b64url=bytes=>btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
+$('google').onclick=run(async()=>{
+ const verifier=b64url(crypto.getRandomValues(new Uint8Array(48)))
+ const challenge=b64url(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier))))
+ sessionStorage.setItem('fundus.pkce',verifier)
+ const params=new URLSearchParams({provider:'google',redirect_to:callbackUrl,code_challenge:challenge,code_challenge_method:'s256',prompt:'select_account'})
+ location.assign(base+'/auth/v1/authorize?'+params)
+})
+async function finishGoogle(){
+ const params=new URLSearchParams(location.search)
+ if(!params.has('code')&&!params.has('error')&&!location.hash.includes('error='))return
+ history.replaceState(null,'',location.pathname)
+ const verifier=sessionStorage.getItem('fundus.pkce')
+ sessionStorage.removeItem('fundus.pkce')
+ if(!verifier||!params.get('code'))throw Error('Anmeldung abgebrochen. Bitte erneut mit Google anmelden.')
+ await enter(await api('/auth/v1/token?grant_type=pkce','POST',{auth_code:params.get('code'),code_verifier:verifier}))
+}
+finishGoogle().catch(()=>{$('msg').textContent='Google-Anmeldung nicht abgeschlossen. Bitte im selben Tab erneut versuchen.'})
 </script></html>
