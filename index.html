@@ -1,0 +1,63 @@
+<!doctype html><html lang="de"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><meta name=theme-color content="#143d37"><title>Fundus · Mein Bestand</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:22px;max-width:880px;background:#f2f3ed;color:#153b35;font:16px/1.45 system-ui}header,nav{display:flex;align-items:center;justify-content:space-between;gap:8px}header{font-weight:900;letter-spacing:3px}h1{font-size:clamp(32px,6vw,48px);letter-spacing:-2px;line-height:1.1}section,article,form{padding:20px;border-radius:20px;background:white;margin:14px 0}form{max-width:570px;margin:auto}input,textarea,select,button{padding:12px;border:1px solid #d5ded6;border-radius:11px;font:inherit;width:100%;margin:5px 0 12px;background:white;color:inherit}button{width:auto;cursor:pointer;font-weight:650}button:disabled{opacity:.5}.main{background:#164a40;color:white}label,small{font-size:14px}#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:14px}article{margin:0;overflow-wrap:anywhere}img{width:80px;height:80px;object-fit:cover;border-radius:9px;margin:3px}article img:first-child{width:100%;height:190px;margin:0}p{white-space:pre-line}#msg{color:#8f421b}h2{margin:6px 0}button+button{margin-left:6px}#login{margin-top:7vh}#login button{width:100%;margin:4px 0}#msg:empty{display:none}
+</style>
+<header>◩ FUNDUS <button hidden id=logout>Abmelden</button></header><p id=msg role=status></p>
+<form id=login><small>PRIVATER BESTAND</small><h1>Ein Platz für<br>deine Stücke.</h1><p>Autoteile, Kleidung und Einzelstücke auf deinem Handy und PC verwalten.</p><label>E-Mail<input id=email type=email autocomplete=username required></label><label>Passwort<input id=pw type=password autocomplete=current-password minlength=10 required></label><button class=main>Anmelden</button><button value=signup>Konto erstellen</button><small>Beim ersten Mal ein Konto mit mindestens 10 Zeichen im Passwort erstellen und die E-Mail bestätigen. Danach hier anmelden.</small></form>
+<main hidden id=home><h1>Mein Bestand</h1><nav><button id=add class=main>＋ Artikel</button><button id=reload>Aktualisieren</button></nav>
+<form hidden id=edit><h2 id=heading></h2>
+<label>Kategorie<select id=category><option>Autoteil</option><option>Kleidung</option><option>Custom-Hose</option></select></label>
+<label>Bezeichnung<input id=title required maxlength=130 placeholder="z. B. E91 Rücklicht links"></label>
+<label>Teilenummer, Größe oder Maße<input id=detail></label>
+<label>Kurznotiz<textarea id=note rows=3 placeholder="Zustand, Besonderheiten, Mängel"></textarea></label>
+<label>Preis in Euro<input id=price type=number min=0 step=0.01 inputmode=decimal></label>
+<label>Status<select id=stage><option>Entwurf</option><option>Online</option><option>Reserviert</option><option>Verkauft</option></select></label>
+<div id=preview></div><label>Fotos hinzufügen<input id=photos type=file accept="image/*" multiple></label>
+<button class=main>Speichern</button><button type=button id=cancel>Abbrechen</button></form>
+<input id=search placeholder="Bestand durchsuchen" type=search><small id=count></small><div id=cards></div></main>
+<script>
+const $=id=>document.getElementById(id),base='https://tvqapoaodyxhjgbqzaev.supabase.co',apikey='sb_publishable_xT0q6i4FduAQzJosP9p3Dg_w9Hnq1H6',fields=['category','title','detail','note','price','stage']
+let session=null,items=[],editing=null
+async function api(path,method='GET',body){
+const headers={apikey,'Content-Type':body instanceof Blob?'image/jpeg':'application/json'}
+if(path.startsWith('/rest/')&&method!=='GET')headers.Prefer='return=representation';if(session)headers.Authorization='Bearer '+session.access_token
+const r=await fetch(base+path,{method,headers,body:body instanceof Blob?body:JSON.stringify(body)})
+if(!r.ok)throw Error(r.status===401?'Sitzung abgelaufen. Bitte erneut anmelden.':r.status===429?'Bitte später erneut versuchen.':path.startsWith('/auth')?'E-Mail, Bestätigung und Passwort prüfen.':'Speichern oder Laden fehlgeschlagen ('+r.status+').')
+return r.status===204?null:r.json()
+}
+function run(fn){return async e=>{e.preventDefault();$('msg').textContent='';let buttons=[...document.querySelectorAll('button')];buttons.forEach(b=>b.disabled=true);try{await fn(e)}catch(err){$('msg').textContent=err.message;scrollTo(0,0)}finally{buttons.forEach(b=>b.disabled=false)}}}
+$('login').onsubmit=run(async e=>{
+let signup=e.submitter?.value==='signup'
+let result=await api('/auth/v1/'+(signup?'signup':'token?grant_type=password'),'POST',{email:$('email').value.trim(),password:$('pw').value})
+if(!result.access_token){$('msg').textContent='Bitte Bestätigungslink in deiner E-Mail öffnen und danach hier anmelden.';return}
+session=result;$('pw').value='';$('login').hidden=true;$('home').hidden=$('logout').hidden=false;await reload()
+})
+$('logout').onclick=async()=>{try{await api('/auth/v1/logout?scope=local','POST')}finally{location.reload()}}
+async function reload(){items=await api('/rest/v1/fundus_items?select=*&order=created_at.desc');render()}
+$('reload').onclick=run(reload)
+function draft(x){return [x.title,x.detail,x.note,x.price!=null?Number(x.price).toLocaleString('de-DE',{style:'currency',currency:'EUR'}):''].filter(Boolean).join('\n\n')}
+function node(parent,tag,text){let n=document.createElement(tag);n.textContent=text;parent.append(n);return n}
+function show(parent,paths){for(let path of paths){let img=node(parent,'img','');img.alt='Artikelbild';api('/storage/v1/object/sign/fundus/'+path,'POST',{expiresIn:3600}).then(r=>img.src=base+'/storage/v1'+r.signedURL).catch(()=>img.alt='Foto nicht geladen')}}
+function render(){
+let list=$('cards');list.replaceChildren()
+for(let x of items.filter(x=>[draft(x),x.category,x.stage].join(' ').toLowerCase().includes($('search').value.toLowerCase()))){
+let a=node(list,'article','');show(a,x.photos);node(a,'small',x.category+' · '+x.stage);node(a,'h2',x.title);node(a,'p',draft(x).slice(x.title.length).trim())
+node(a,'button','Bearbeiten').onclick=()=>openForm(x)
+node(a,'button','Text kopieren').onclick=async e=>{try{await navigator.clipboard.writeText(draft(x));e.target.textContent='Kopiert'}catch{prompt('Anzeigentext',draft(x))}}
+}
+$('count').textContent=list.childElementCount+' Artikel'+(items.length?'':' · Lege deinen ersten Artikel an.')
+}
+$('search').oninput=render
+function openForm(x){editing=x;$('edit').reset();$('preview').replaceChildren();$('heading').textContent=x?'Artikel bearbeiten':'Neuer Artikel';if(x){for(let k of fields)$(k).value=x[k]??'';show($('preview'),x.photos)}$('edit').hidden=false;$('edit').scrollIntoView()}
+$('add').onclick=()=>openForm(null);$('cancel').onclick=()=>{$('edit').hidden=true}
+async function jpeg(file){let img=new Image(),url=URL.createObjectURL(file);try{img.src=url;await img.decode();let c=document.createElement('canvas'),s=Math.min(1,1400/Math.max(img.width,img.height));c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);let blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.8));if(!blob||blob.size>2500000)throw Error('Bitte ein kleineres Foto wählen.');return blob}finally{URL.revokeObjectURL(url)}}
+$('edit').onsubmit=run(async()=>{
+let x=Object.fromEntries(fields.map(k=>[k,$(k).value.trim()]));x.price=x.price===''?null:Number(x.price);x.photos=[...(editing?.photos||[])]
+if(!x.title)throw Error('Bezeichnung fehlt.')
+for(let file of $('photos').files){let path=session.user.id+'/'+crypto.randomUUID()+'.jpg';await api('/storage/v1/object/fundus/'+path,'POST',await jpeg(file));x.photos.push(path)}
+if(editing)x.revision=editing.revision+1
+let result=await api('/rest/v1/fundus_items'+(editing?'?id=eq.'+editing.id+'&revision=eq.'+editing.revision:''),editing?'PATCH':'POST',x)
+if(!result.length)throw Error('Artikel wurde geändert. Bitte aktualisieren und neu öffnen.')
+$('edit').hidden=true;await reload()
+})
+</script></html>
