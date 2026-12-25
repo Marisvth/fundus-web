@@ -1,0 +1,401 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#c4f69a"><link rel="manifest" href="auto.webmanifest"><title>Fundus Autoteile</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7fa;color:#191c25;font:15px/1.45 system-ui,sans-serif;--accent:#5246df;--light:#eae8ff}body[data-mode=auto]{--accent:#ba4812;--light:#ffe9dc}body[data-mode=mode]{--accent:#096957;--light:#dbf4eb}
+[hidden]{display:none!important}button,a,input,select,textarea,.btn{font:inherit;color:inherit}button,.btn,a{cursor:pointer;text-decoration:none}button,.btn{background:white;border:1px solid #e1e3ea;border-radius:12px;padding:11px 15px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px}button:hover,.btn:hover,a:hover{filter:brightness(.94)}button:disabled{opacity:.55}svg{width:20px;height:20px;flex-shrink:0;vertical-align:middle}.primary{background:var(--accent);border-color:transparent;color:white}.dark{background:#1b1d28;color:white;border:0}
+header,.row,nav,.tools,.links{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{background:white;border-bottom:1px solid #e5e6ed;padding:16px 4vw;justify-content:space-between}.logo{display:flex;align-items:center;gap:9px;font-size:23px;font-weight:850;letter-spacing:-1px}.logo i{background:var(--accent);color:white;display:grid;place-items:center;width:37px;height:37px;border-radius:12px}.logo i svg{width:25px;height:25px}nav a{font-weight:600;padding:11px 15px;border-radius:12px;color:#666b7b}nav a.active,.selected{color:var(--accent);background:var(--light);border-color:transparent}nav svg{margin-right:6px}main,#msg{max-width:1220px;margin:auto;padding:0 4vw 40px}#msg:empty{display:none}#msg{padding:12px;background:#fff2cf;text-align:center;position:sticky;top:0;z-index:5}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.05em;line-height:1.15}h2{font-size:22px;letter-spacing:-.6px}h3{font-size:17px;letter-spacing:-.3px}small,.muted{color:#656b7c;font-size:13px}.spread{justify-content:space-between}.hero{margin:34px 0 24px}.hero p{margin-top:7px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.stats button{flex-direction:column;align-items:flex-start;padding:18px;border-radius:18px;gap:12px;text-align:left}.stats span{display:flex;align-items:center;gap:8px;font-size:14px}.stats i{border-radius:10px;background:var(--light);color:var(--accent);padding:8px}.stats b{font-size:28px;letter-spacing:-1px;line-height:1.1}.stats button:last-child{background:#222431;color:white}.stats button:last-child i{background:#c9f49c;color:#263826}
+.tools{margin:26px 0 18px}.tools input{flex:1;min-width:145px}.tools select{width:auto;max-width:100%}input,textarea,select{border:1px solid #dde0e8;background:white;border-radius:11px;padding:12px;width:100%;min-width:0}input:focus,textarea:focus,select:focus{outline:2px solid var(--accent)}.strip{display:flex;gap:6px;overflow:auto;padding-bottom:4px;scrollbar-width:none}.strip button{white-space:nowrap;font-size:14px;border:0;background:transparent;color:#626979;padding:10px 12px}.strip button.selected{background:#20222c;color:white}.strip button span{opacity:.72;font-size:12px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(224px,100%),1fr));gap:18px;margin-top:18px}article,.panel,details{background:white;border:1px solid #e5e7ee;border-radius:18px;overflow:hidden}article{display:flex;flex-direction:column}article button{border:0;border-radius:0;text-align:left;display:block;padding:0;position:relative;width:100%}.pic{aspect-ratio:1.22;background:#e8eaf0;display:grid;place-items:center;overflow:hidden}.pic img,.pic svg{width:100%;height:100%;object-fit:contain;min-height:0}.tag{position:absolute;top:10px;left:10px;padding:5px 9px;border-radius:30px;font-size:11px;background:white;color:#444858;font-weight:650}.tag.live{background:#ddfae9;color:#08633c}.tag.sold{background:#262839;color:white}.info{padding:14px 15px 6px;overflow-wrap:anywhere}.info h3{margin:4px 0}.info small{font-weight:500}.info strong{font-size:19px}.links{padding:10px 15px 15px;margin-top:auto;gap:6px}.links>*{font-size:12px;border-radius:8px;background:#f2f3f8;padding:6px 8px;border:0}.links .urgent,.urgent{color:#a44112;background:#ffeddf}.panel,details{padding:20px;margin-top:16px}summary{cursor:pointer;font-weight:650}summary+div{margin-top:16px}.line{padding:14px 0;border-bottom:1px solid #ebeef2;overflow-wrap:anywhere}.line button{padding:7px 10px}.line a{color:var(--accent);font-weight:600}#editor,#capture,#login{max-width:740px;margin:26px auto}#login{max-width:420px;padding:32px;margin-top:10vh}#login p{margin:18px 0}label{display:block;font-weight:600;font-size:14px;margin:12px 0}label input,label select,label textarea{margin-top:6px;font-weight:400;font-size:16px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}.pair>*{min-width:0}#photosView img,.thumb{width:110px;height:110px;border-radius:12px;object-fit:contain;background:#f2f3f7}.sticky{position:sticky;bottom:0;background:#f6f7fa;padding:14px 0;z-index:2}fieldset{min-width:0;border:0;padding:0;margin:0 0 20px}legend{font-weight:700}#copyText{white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;background:#f4f5f9;border-radius:10px;margin:14px 0}.demo{font-size:12px;font-weight:600;background:#fff1cf;color:#7a5015;padding:6px 10px;border-radius:9px}#empty{text-align:center;padding:40px}#empty p{margin:8px 0 18px}
+@media(max-width:820px){header{padding:12px 4vw}nav{width:100%;order:3;gap:3px;justify-content:space-between}nav a{flex:auto;text-align:center;padding:10px 4px;font-size:14px}.stats{grid-template-columns:1fr 1fr;gap:8px}.stats button{padding:12px;gap:8px}.stats b{font-size:23px}.stats span{font-size:13px}.stats i{padding:5px}#grid{grid-template-columns:1fr 1fr;gap:10px}.hero{margin:21px 0 16px}.hero>.row{width:100%;margin-top:6px}.hero button{flex:auto}.tools{margin:16px 0 10px;gap:6px}.tools input{width:100%;flex-basis:100%}.tools select{flex:1;padding:10px 6px;font-size:14px}.info,.links{padding:10px}.info h3{font-size:15px}.info strong{font-size:16px}.info small{font-size:11px}.tag{font-size:10px;top:6px;left:6px}.panel,details{padding:14px}.pair{gap:8px}.pic{aspect-ratio:1}.row button,.btn{font-size:14px;padding:11px}.strip{gap:2px}.strip button{font-size:13px;padding:9px}.line{font-size:14px}nav svg{width:17px;margin-right:3px}input{font-size:16px}}
+body,body[data-mode]{--accent:#155b36;--light:#e8f6dd;background:#f6f7f5;color:#203528}
+header{border-bottom:1px solid #dfe5dc;padding:15px max(4vw,calc((100vw - 1120px)/2))}
+.logo{font-size:27px;color:#124c30;letter-spacing:-1.6px}.logo i{color:#143f2c;background:#9be957;border-radius:13px 13px 13px 3px}
+nav a,.muted,small{color:#57665d}nav a.active{background:#e5f7d8}button,.btn,.panel,article,details,input,textarea,select{border-color:#dbe3da}
+button,.btn{border-radius:24px}.primary,#snap,#upload{background:#acf36b;color:#153f28;border:1px solid #9de758;font-weight:750}
+#new{border:1.5px solid #185534;color:#185534}
+#dashboard{display:flex;flex-direction:column}.tools{order:-1;background:#c4f69a;padding:15px;border-radius:16px;margin:22px 0 0;gap:7px}.tools input,.tools select{border:1px solid #b0db90;border-radius:9px;height:48px}
+.tools input{padding-left:42px;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='%23155b36' stroke-width='2'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='M15 15L22 22'/%3E%3C/svg%3E") no-repeat 13px center}
+.hero{margin:24px 0 20px}.stats button{flex-direction:row;align-items:center;justify-content:space-between;border-radius:12px;padding:15px 12px}.stats button:last-child{background:#153f2a}.stats b{font-size:22px}
+.strip{margin-top:20px;border-bottom:1px solid #d9e2d7;padding:0}.strip button,.strip button.selected{border-radius:0;color:#536558;background:none;border-bottom:3px solid transparent;padding:12px}
+.strip button.selected{color:#135333;border-color:#19844b;font-weight:750}.strip button span{background:#e1ebdf;padding:1px 6px;border-radius:10px}
+article{border-radius:13px;transition:box-shadow .16s}article:hover{box-shadow:0 6px 20px #163c2615}.info strong{color:#146539}.pic{background:#edf0eb}.links>*{background:#edf5e9;color:#215b38}.tag.live{background:#cdf6ac;color:#134723}.sticky{background:#f6f7f5}.panel{border-radius:14px}#login{border-top:7px solid #acf36b}#login button{width:100%}#login small{display:block;margin-top:18px}
+@media(max-width:980px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.stats button{padding:10px 8px;gap:4px;flex-wrap:wrap}.stats span{font-size:12px;gap:4px}.stats b{font-size:17px}.stats i{padding:3px}.stats svg{width:16px;height:16px}.tools{padding:9px;margin:14px 0 0}.tools select,.tools input{height:44px}.hero{margin:16px 0}.strip{margin-top:10px}.strip button{padding:10px 6px}.strip button span{display:none}.strip button:first-child{display:none}.hero>.row{gap:6px}.hero button{padding:11px 8px}.logo{font-size:23px}#logout{font-size:13px;padding:9px}#grid{grid-template-columns:repeat(2,minmax(0,1fr))}article,.links>*{min-width:0;overflow-wrap:anywhere}#login{margin:7vh 4vw}nav a{font-size:13px}}
+</style></head><body>
+<header><div class="logo"><i data-icon="box"></i>Fundus</div><nav id="nav"></nav><div class="row"><button id="reload" aria-label="Bestand neu laden" hidden data-icon="refresh"></button><button id="logout" hidden>Abmelden</button></div></header>
+<p id="msg" role="status"></p>
+<section class="panel" id="login" hidden><h1>Fundus Autoteile</h1><p>Fotografiere deine Artikel am Handy und bearbeite sie am PC weiter.</p><button class="primary" id="google">Mit Google anmelden</button><small>Privater Bestand · Fundus 3.0</small></section>
+<main id="home" hidden>
+<section id="dashboard">
+<div class="row spread hero"><div><h1 id="heading"></h1><p class="muted" id="sub"></p></div><div class="row"><button id="new" data-icon="plus">Inserieren</button><button class="primary" id="snap" data-icon="camera">Fotos hinzufügen</button></div></div>
+<div class="stats" id="stats"></div>
+<div class="tools"><input type="search" id="search" placeholder="Artikel oder Teilenummer suchen" aria-label="Suche"><select id="type" aria-label="Kategorie"></select><select id="platform" aria-label="Plattform"></select></div>
+<div class="strip" id="tabs"></div><div id="report"></div><div id="grid"></div>
+<section id="empty" class="panel" hidden><h3>Keine passenden Artikel</h3><p class="muted">Ändere die Filter oder lege einen Artikel an.</p><button id="reset">Alle anzeigen</button></section>
+</section>
+<section id="capture" hidden><button class="close">← Zurück</button><div class="panel"><h2>Fotos in Artikel umwandeln</h2><p class="muted">Jedes Bild wird ein eigener Artikel. Namen kannst du später am PC ergänzen. Für mehrere Ansichten eines Artikels nutze „Inserieren“.</p>
+<label>Bereich<select id="batchType"></select></label><div class="row"><label class="btn primary" data-icon="camera">Kamera<input hidden id="camera" type="file" accept="image/*" capture="environment"></label><label class="btn">Fotos auswählen<input id="gallery" hidden type="file" accept="image/*" multiple></label></div><div id="queue"></div><button id="upload" class="dark" hidden></button></div></section>
+<form hidden id="editor"><div class="row spread"><button type="button" class="close">← Zurück</button><h2 id="editorTitle"></h2></div>
+<div class="panel"><div id="photosView" class="row"></div><div class="row"><label class="btn" data-icon="camera">Kamera<input hidden id="singleCam" type="file" accept="image/*" capture="environment"></label><label class="btn">Fotos ergänzen<input hidden id="singleFiles" type="file" accept="image/*" multiple></label></div>
+<label>Kategorie<select id="kind"></select></label><label>Name (optional)<input id="title" maxlength="130" placeholder="Später benennen"></label>
+<label for="detail" id="detailLabel">Größe und Maße</label><input id="detail" aria-labelledby="detailLabel">
+<label>Beschreibung<textarea rows="4" id="note" placeholder="Zustand, Besonderheiten, Mängel"></textarea></label><button type="button" id="generate">Beschreibung erstellen</button>
+<div class="pair"><label>Preis (€)<input id="price" type="number" step=".01" min="0" inputmode="decimal"></label><label>Ausgaben (€)<input type="number" id="cost" min="0" step=".01" inputmode="decimal"></label></div>
+<div id="suggest"></div><label>Status<select id="stage"><option value="Entwurf">Nicht inseriert</option><option value="Online">Inseriert</option><option>Reserviert</option><option>Verkauft</option></select></label>
+<div class="pair" id="sale"><label>Verkaufsdatum<input id="sold" type="date"></label><label>Erhalten (€)<input id="received" type="number" min="0" step=".01" inputmode="decimal"></label></div></div>
+<details id="listing"><summary>Plattformen und Ablaufdaten</summary><div><small>Manueller Stand. Trage das tatsächliche Ablaufdatum ein. Drei Tage vorher erscheint die Anzeige unter „Fristen“.</small><div id="markets"></div><button id="more" type="button">＋ Plattform</button></div></details>
+<details open><summary>Anzeige vorbereiten</summary><div><p id="copyText"></p><div class="row" id="copies"></div><div id="downloads" class="row"></div><p class="muted">Text und Fotos übernehmen, dann auf der Plattform veröffentlichen.</p></div></details>
+<div class="row spread sticky"><button type="button" class="close">Abbrechen</button><button class="primary">Artikel speichern</button></div></form></main>
+<script>
+const demo=false;
+
+const $=id=>document.getElementById(id),base='https://tvqapoaodyxhjgbqzaev.supabase.co',apikey='sb_publishable_xT0q6i4FduAQzJosP9p3Dg_w9Hnq1H6',fields=['category','title','detail','note','price','stage']
+let session=null,items=[],editing=null
+const sk='fundus.tvqapoaodyxhjgbqzaev.session.v1'
+function backup(mode,value){
+return new Promise(resolve=>{
+ let db,done=false
+ const finish=v=>{if(done)return;done=true;clearTimeout(timer);db?.close();resolve(v)}
+ const timer=setTimeout(()=>finish(null),2500)
+ try{
+ const open=indexedDB.open('fundus-auth-v2',1)
+ open.onupgradeneeded=()=>open.result.createObjectStore('session')
+ open.onerror=()=>finish(null)
+ open.onsuccess=()=>{
+ db=open.result;if(done){db.close();return}
+ try{
+ const tx=db.transaction('session',mode==='read'?'readonly':'readwrite'), store=tx.objectStore('session')
+ const req=mode==='read'?store.get(sk):mode==='clear'?store.delete(sk):store.put(value,sk)
+ tx.oncomplete=()=>finish(mode==='read'?req.result:true)
+ tx.onabort=()=>finish(null)
+ }catch{finish(null)}
+ }
+ }catch{finish(null)}
+})
+}
+let memoryOnly=false, pending=null
+function stored(){
+ if(memoryOnly)return session
+ try{return JSON.parse(localStorage.getItem(sk))}catch{memoryOnly=true;return session}
+}
+async function saveSession(data){
+ if(!data.access_token||!data.refresh_token||!data.user?.id)throw Error('Anmeldung unvollständig.')
+ session={access_token:data.access_token,refresh_token:data.refresh_token,expires_at:data.expires_at||Date.now()/1000+data.expires_in,user:{id:data.user.id}}
+ try{localStorage.setItem(sk,JSON.stringify(session))}catch{memoryOnly=true}
+ const saved=await backup('write',session)
+ if(memoryOnly&&!saved)$('msg').textContent='Browser-Speicher nicht verfügbar. Anmeldung nur bis zum Schließen gültig.'
+}
+async function clearSession(){
+ session=null;items=[];editing=null
+ try{localStorage.setItem(sk,'null')}catch{}
+ signed.clear();back();$('reload').hidden=true;$('markets').replaceChildren();$('copyText').textContent='';$('downloads').replaceChildren();$('search').value=''
+ $('home').hidden=$('logout').hidden=true;$('login').hidden=false
+ await backup('clear')
+}
+async function ensure(failed){
+ const renew=async()=>{
+  let old=stored()
+  if(!old?.refresh_token){await clearSession();throw Error('Bitte erneut anmelden.')}
+  session=old
+  if(old.expires_at>Date.now()/1000+90&&old.access_token!==failed)return
+  let response=await fetch(base+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:old.refresh_token})})
+  if(stored()?.refresh_token!==old.refresh_token)throw Error('Sitzung geändert. Bitte neu laden.')
+  if(!response.ok){
+   if([400,401,403].includes(response.status)){await clearSession();throw Error('Bitte erneut mit Google anmelden.')}
+   throw Error('Verbindung unterbrochen. Bitte neu laden.')
+  }
+  let fresh=await response.json()
+  if(stored()?.refresh_token===old.refresh_token)await saveSession(fresh)
+ }
+ if(!pending)pending=(navigator.locks?navigator.locks.request(sk,renew):renew()).finally(()=>pending=null)
+ return pending
+}
+window.addEventListener('storage',e=>{if((e.key===sk||e.key===null)&&(!e.newValue||e.newValue==='null')&&session)location.reload()})
+window.addEventListener('pageshow',e=>{if(e.persisted&&session&&!stored())location.reload()})
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&session)ensure().catch(err=>$('msg').textContent=err.message)})
+async function api(path,method='GET',body,retry=true){
+const protectedCall=!path.startsWith('/auth/')
+if(protectedCall)await ensure()
+const sent=session?.access_token
+const headers={apikey,'Content-Type':body instanceof Blob?'image/jpeg':'application/json'}
+if(path.startsWith('/rest/')&&method!=='GET')headers.Prefer='return=representation';if(session)headers.Authorization='Bearer '+session.access_token
+const r=await fetch(base+path,{method,headers,body:body instanceof Blob?body:JSON.stringify(body)})
+if(r.status===401&&protectedCall&&retry){await ensure(sent);return api(path,method,body,false)}
+if(!r.ok)throw Error(r.status===401?'Sitzung abgelaufen. Bitte erneut anmelden.':r.status===429?'Bitte später erneut versuchen.':path.startsWith('/auth')?'Bitte das freigeschaltete Google-Konto verwenden.':'Speichern oder Laden fehlgeschlagen ('+r.status+').')
+return r.status===204?null:r.json()
+}
+function node(parent,tag,text){let n=document.createElement(tag);n.textContent=text;parent.append(n);return n}
+async function jpeg(file){let img=new Image(),url=URL.createObjectURL(file);try{img.src=url;await img.decode();let c=document.createElement('canvas'),s=Math.min(1,1400/Math.max(img.width,img.height));c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);let blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.8));if(!blob||blob.size>2500000)throw Error('Bitte ein kleineres Foto wählen.');return blob}finally{URL.revokeObjectURL(url)}}
+const icons={
+ box:'M3 7l9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5M12 12v10M7 5l9 5',
+ home:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+ auto:'M3 11l3-7h12l3 7v8h-3v-2H6v2H3zM3 11h18M6 14h2m8 0h2',
+ mode:'M8 3Q12 10 16 3L22 6l-2 6-3-1v10H7V11l-3 1-2-6z',
+ plus:'M12 4v16M4 12h16',camera:'M3 7h4l2-3h6l2 3h4v13H3zM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
+ refresh:'M20 10a8 8 0 1 0-1 7M20 4v6h-6',clock:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l3 2',
+ money:'M3 17l6-6 4 4 8-10M14 5h7v7',live:'M3 12l6 6L21 6'}
+function icon(i){return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[i]+'"/></svg>'}
+document.querySelectorAll('[data-icon]').forEach(n=>n.insertAdjacentHTML('afterbegin',icon(n.dataset.icon)))
+const modes={home:'Übersicht',mode:'Klamotten',auto:'Autoteile'},platforms=['Kleinanzeigen','Vinted','eBay'],kinds=['Kleidung','Hose','Custom-Hose','Autoteil']
+const mode=demo&&Object.hasOwn(modes,location.hash.slice(1))?location.hash.slice(1):'auto'
+document.body.dataset.mode=mode
+for(let [key,name] of Object.entries(modes)){
+ let a=node($('nav'),'a',name);a.href=demo?'#'+key:'./'+(key==='home'?'index':key)+'.html';a.insertAdjacentHTML('afterbegin',icon(key));if(mode===key)a.className='active'
+}
+if(demo){node(document.querySelector('header .row'),'span','Lokale Demo').className='demo';window.onhashchange=()=>location.reload()}
+const signed=new Map()
+let tab='Bestand',pendingPics=[],batch=[],busy=false
+const money=v=>v==null?'–':Number(v).toLocaleString('de-DE',{style:'currency',currency:'EUR'}),num=id=>$(id).value===''?null:Number($(id).value)
+function day(offset=0){let d=new Date();d.setDate(d.getDate()+offset);return new Date(+d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+const date=d=>d?d.split('-').reverse().join('.'):'offen',active=l=>['Online','Reserviert'].includes(l.state),sold=x=>x.stage==='Verkauft',online=x=>active({state:x.stage})||x.links.some(active)
+const label=x=>sold(x)?'Verkauft':x.stage==='Reserviert'?'Reserviert':online(x)?'Inseriert':'Nicht inseriert'
+const marker='\n\n[Fundus 2.2] ',blank='Ohne Namen'
+function unpack(x){
+ let m={},i=x.note?.lastIndexOf(marker)??-1
+ if(i>=0)try{let v=JSON.parse(x.note.slice(i+marker.length));if(Array.isArray(v.links)){m=v;x.note=x.note.slice(0,i)}}catch{}
+ return {...x,kind:x.category==='Kleidung'&&(m.pants||/hose|jeans/i.test(x.title))?'Hose':x.category,links:m.links||[],sold:m.sold||null,cost:m.cost??null,received:m.received??null,photos:x.photos||[]}
+}
+function valid(s){try{let u=new URL(s);return u.protocol==='https:'&&!u.username&&!u.password}catch{return false}}
+function btn(p,t,f,cls=''){let b=node(p,'button',t);b.type='button';b.onclick=f;b.className=cls;return b}
+function options(el,arr,first){el.replaceChildren();if(first)el.add(new Option(first,''));for(let s of arr)el.add(new Option(s,s))}
+const allowed=kinds.filter(k=>mode==='home'||(k==='Autoteil')===(mode==='auto'))
+for(let id of ['kind','batchType'])options($(id),allowed)
+options($('type'),allowed,'Alle Kategorien');$('type').hidden=allowed.length===1
+$('heading').textContent=mode==='home'?'Mein Bestand':modes[mode]
+function link(p,t,url){let a=node(p,'a',t+' ↗');a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a}
+function issues(x){
+ let out=[]
+ for(let l of x.links.filter(active)){
+ let why=sold(x)||x.links.some(y=>y.state==='Verkauft')?'Verkauf prüfen · Anzeige beenden':l.end&&l.end<day()?'Frist vorbei · neu einstellen?':l.end&&l.end<=day(3)?'Bald verlängern':!l.date||Date.now()-l.date>=604800000?'Online-Status prüfen':''
+ if(why)out.push({x,l,why})
+ }
+ if(!sold(x)&&online(x)&&!x.links.some(active))out.push({x,l:{name:'Plattform fehlt'},why:'Anzeige zuordnen'})
+ return out
+}
+function render(){
+ let base=items.filter(x=>allowed.includes(x.kind)),old=$('platform').value
+ options($('platform'),[...new Set([...platforms,...base.flatMap(x=>x.links.map(l=>l.name))])],'Alle Plattformen')
+ $('platform').value=old;if($('platform').selectedIndex<0)$('platform').value=''
+ let data=base.filter(x=>(!$('type').value||x.kind===$('type').value)&&(!$('platform').value||x.links.some(l=>l.name===$('platform').value))&&[x.title,x.detail,x.note,x.kind].join(' ').toLowerCase().includes($('search').value.toLowerCase()))
+ let stock=data.filter(x=>!sold(x)),sales=data.filter(sold).sort((a,b)=>(b.sold||'').localeCompare(a.sold||'')),live=stock.filter(online)
+ let due=data.flatMap(issues),sum=k=>sales.reduce((n,x)=>n+Number(x[k]||0),0),rev=sum('received'),cost=sum('cost')
+ let groups={'Bestand':stock,'Nicht inseriert':stock.filter(x=>!online(x)),'Inseriert':live,'Verkauft':sales.filter(x=>!x.sold||x.sold>=day(-20))}
+ $('sub').textContent=(mode==='home'?'Klamotten und Autoteile':'Eigener Bestand')+' · '+stock.length+' Artikel · Status manuell'
+ $('stats').replaceChildren()
+ for(let [i,t,n,key] of [['box','Im Bestand',stock.length,'Bestand'],['live','Inseriert',live.length,'Inseriert'],['clock','Fristen & Prüfung',due.length,'Fristen'],['money','Einnahmen',money(rev),'Verkäufe']]){
+ let b=btn($('stats'),'',()=>{tab=key;render()});let s=node(b,'span','');node(s,'i','').innerHTML=icon(i);s.append(t);node(b,'b',n)
+ }
+ $('tabs').replaceChildren()
+ for(let k of [...Object.keys(groups),'Fristen','Verkäufe']){
+ let b=btn($('tabs'),k,()=>{tab=k;render()},tab===k?'selected':'');if(groups[k])node(b,'span',groups[k].length)
+ }
+ let report=$('report'),grid=$('grid');report.replaceChildren();grid.replaceChildren()
+ function panel(t){let p=node(report,'section','');p.className='panel';node(p,'h2',t);return p}
+ if(tab==='Verkäufe'){
+ let p=panel('Verkaufsübersicht · '+sales.length+' Artikel')
+ node(p,'p','Erhalten '+money(rev)+' · Ausgaben '+money(cost)+' · Saldo '+money(rev-cost))
+ node(p,'small','Nur eingetragene Beträge. Bei '+sales.filter(x=>x.received==null||x.cost==null).length+' Verkäufen fehlen noch Angaben.')
+ for(let x of sales){let r=node(p,'div','');r.className='row spread line';btn(r,x.title,()=>edit(x));node(r,'span',date(x.sold)+' · Erlös '+money(x.received)+' · Kosten '+money(x.cost)+' · Saldo '+money(x.received!=null&&x.cost!=null?x.received-x.cost:null))}
+ }else if(tab==='Fristen'){
+ let p=panel('Anzeigen prüfen'),rows=data.flatMap(x=>x.links.filter(active).map(l=>({x,l,why:due.find(y=>y.l===l)?.why}))).concat(due.filter(y=>!y.l.state))
+ node(p,'small','Manuelle Angaben · Drei Tage Vorlauf · Status alle sieben Tage prüfen')
+ if(!rows.length)node(p,'p','Keine aktiven Anzeigen erfasst.')
+ for(let {x,l,why} of rows.sort((a,b)=>Number(!!b.why)-Number(!!a.why)||(a.l.end||'z').localeCompare(b.l.end||'z'))){
+ let r=node(p,'div','');r.className='row line';btn(r,x.title,()=>{edit(x);$('listing').open=true;$('listing').scrollIntoView()})
+ if(valid(l.url))link(r,l.name,l.url);else node(r,'b',l.name)
+ node(r,'span','Ablauf '+date(l.end));if(why)node(r,'small',why).className='urgent'
+ }
+ }else{
+ if(tab==='Verkauft')node(report,'small','Letzte 21 Tage und Verkäufe ohne Datum. Alle Verkäufe findest du unter „Verkäufe“.')
+ for(let x of groups[tab]){
+ let a=node(grid,'article',''),b=btn(a,'',()=>edit(x)),pic=node(b,'div','');pic.className='pic'
+ if(x.photos.length)photo(pic,x.photos[0]);else pic.innerHTML=icon(x.kind==='Autoteil'?'auto':'mode')
+ node(b,'span',label(x)).className='tag '+(sold(x)?'sold':online(x)?'live':'')
+ let info=node(b,'div','');info.className='info';node(info,'small',[x.kind,x.detail].filter(Boolean).join(' · '));node(info,'h3',x.title);node(info,'strong',sold(x)?money(x.received):x.price==null?'Preis offen':money(x.price))
+ let bar=node(a,'div','');bar.className='links'
+ for(let l of x.links){let t=l.name+' · '+l.state;if(valid(l.url))link(bar,t,l.url);else node(bar,'span',t)}
+ if(issues(x).length)btn(bar,'Prüfen',()=>{tab='Fristen';render()},'urgent')
+ if(!sold(x))btn(bar,'Text kopieren',()=>copy(draft(x)))
+ }
+ }
+ $('empty').hidden=!!grid.children.length||!groups[tab]
+}
+function reset(){tab='Bestand';$('search').value=$('type').value=$('platform').value='';render()}
+$('reset').onclick=reset;$('search').oninput=render;$('type').onchange=$('platform').onchange=render
+function run(fn){return async e=>{e?.preventDefault();if(busy)return;busy=true;$('msg').textContent='';document.body.inert=true
+try{await fn()}catch(err){$('msg').textContent=err.message;scrollTo(0,0)}finally{busy=false;document.body.inert=false}}}
+async function reload(){
+ if(demo)items=JSON.parse(localStorage.getItem('fundus3')||'null')||samples()
+ else{let rows=[]
+ for(let start=0;;){let part=await api('/rest/v1/fundus_items?select=*&order=created_at.desc,id.desc&limit=200&offset='+start);if(!part.length)break;rows.push(...part);start+=part.length;if(part.length<200)break}
+ items=rows.map(unpack)}
+ $('reload').hidden=false;render()
+}
+$('reload').onclick=run(reload)
+async function source(path){
+ if(demo)return path
+ let cached=signed.get(path);if(cached&&cached.until>Date.now())return cached.url
+ let url=api('/storage/v1/object/sign/fundus/'+path,'POST',{expiresIn:3600}).then(r=>base+'/storage/v1'+r.signedURL).catch(err=>{signed.delete(path);throw err})
+ signed.set(path,{until:Date.now()+3300000,url});return url
+}
+function photo(p,path){let img=node(p,'img','');img.loading='lazy';img.alt='Artikelbild';source(path).then(url=>img.src=url).catch(()=>img.alt='Bild nicht geladen');return img}
+async function save(x,files,old){
+ let photos=[...(old?.photos||[])]
+ for(let f of files){
+ let blob;try{blob=await jpeg(f)}catch{throw Error('Bild nicht lesbar. Bitte ein JPEG oder PNG auswählen.')}
+ if(demo)photos.push(await new Promise((ok,no)=>{let r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(blob)}))
+ else{let path=session.user.id+'/'+crypto.randomUUID()+'.jpg';await api('/storage/v1/object/fundus/'+path,'POST',blob);photos.push(path)}
+ }
+ x.photos=photos
+ if(demo){
+ let data=JSON.parse(localStorage.getItem('fundus3')||'null')||items
+ let next=[{...x,id:old?.id||crypto.randomUUID()},...data.filter(y=>y.id!==old?.id)]
+ try{localStorage.setItem('fundus3',JSON.stringify(next))}catch{throw Error('Lokaler Demospeicher voll. Bitte weniger Bilder auswählen.')}
+ items=next;return
+ }
+ let {links,kind,cost,sold,received,...body}=x
+ body.category=kind==='Hose'?'Kleidung':kind
+ body.note+=marker+JSON.stringify({links,pants:kind==='Hose',cost,sold,received})
+ if(old)body.revision=old.revision+1
+ let result=await api('/rest/v1/fundus_items'+(old?'?id=eq.'+old.id+'&revision=eq.'+old.revision:''),old?'PATCH':'POST',body)
+ if(!result.length)throw Error('Artikel geändert. Bitte neu laden.')
+}
+function page(id){
+ for(let k of ['dashboard','editor','capture'])$(k).hidden=id!==k
+ $('msg').textContent='';$('reload').hidden=id!=='dashboard';scrollTo(0,0)
+}
+function back(){editing=null;pendingPics=[];batch=[];$('editor').reset();$('queue').replaceChildren();$('photosView').replaceChildren();page('dashboard');render()}
+document.querySelectorAll('.close').forEach(b=>b.onclick=()=>{if(confirm('Ungespeicherte Eingaben verwerfen?'))back()})
+$('snap').onclick=()=>{page('capture');$('batchType').value=$('type').value||allowed[0];queue()}
+function queue(){
+ $('queue').replaceChildren()
+ for(let [i,q] of batch.entries()){
+ let row=node($('queue'),'div','');row.className='row line';preview(row,q.file)
+ let n=node(row,'input','');n.placeholder='Name später ergänzen';n.maxLength=130;n.value=q.title;n.oninput=()=>q.title=n.value;n.style.flex='1';btn(row,'×',()=>{batch.splice(i,1);queue()})
+ }
+ $('upload').hidden=!batch.length;$('upload').textContent=batch.length+' Artikel speichern'
+}
+function preview(p,f){let img=node(p,'img','');img.className='thumb';img.onload=img.onerror=()=>URL.revokeObjectURL(img.src);img.src=URL.createObjectURL(f)}
+$('camera').onchange=$('gallery').onchange=e=>{for(let file of e.target.files)batch.push({file,title:''});e.target.value='';queue()}
+$('upload').onclick=run(async()=>{
+ while(batch.length){let q=batch[0];$('msg').textContent='Noch '+batch.length+' zu speichern …'
+ await save({kind:$('batchType').value,title:q.title.trim()||blank,detail:'',price:null,stage:'Entwurf',links:[],note:'',cost:null,received:null,sold:null},[q.file]);batch.shift();queue()}
+ back();reset();await reload();$('msg').textContent='Fotos als Artikel gespeichert.'
+})
+function market(name,old){
+ let f=node($('markets'),'fieldset','');node(f,'legend',name||'Weitere Plattform')
+ function field(t,type='text'){let l=node(f,'label',t),n=node(l,type==='select'?'select':'input','');if(type!=='select')n.type=type;return n}
+ let custom=name?null:field('Plattformname');if(custom)custom.value=old?.name||''
+ let state=field('Status','select');options(state,['Nicht inseriert','Entwurf','Online','Reserviert','Verkauft','Beendet']);state.value=old?.state||'Nicht inseriert'
+ let url=field('Anzeigenlink','url');url.value=old?.url||'';url.placeholder='https://…'
+ let end=field('Läuft ab am','date');end.value=old?.end||''
+ let check=btn(f,old?.date?'Stand '+new Date(old.date).toLocaleDateString('de-DE')+' · Heute geprüft':'Heute geprüft',()=>{f.checked=true;check.textContent='✓ Heute geprüft'})
+ f.read=()=>{
+ if(!state.selectedIndex&&!url.value&&!end.value)return null
+ let key=name||custom.value.trim()
+ if(!key||state.selectedIndex<=0||url.value&&!valid(url.value))throw Error('Bitte Plattform, Status und ggf. gültigen https-Link prüfen.')
+ return {name:key,state:state.value,url:url.value,end:end.value,date:!f.checked&&old?.state===state.value&&old.url===url.value?old.date:Date.now()}
+ }
+ state.onchange=()=>{if(state.value==='Verkauft')$('stage').value='Verkauft';else if(active({state:state.value})&&$('stage').value==='Entwurf')$('stage').value='Online';update()}
+}
+$('more').onclick=()=>market('')
+function draft(x){return [x.title===blank?'':x.title,x.detail&&!x.note?.includes(x.detail)?x.detail:'',x.note,x.price!=null?money(x.price):''].filter(Boolean).join('\n\n')}
+async function copy(t){if(!t)return alert('Bitte erst Angaben ergänzen.');try{await navigator.clipboard.writeText(t);$('msg').textContent='Kopiert';setTimeout(()=>{if($('msg').textContent==='Kopiert')$('msg').textContent=''},1800)}catch{prompt('Zum Kopieren markieren',t)}}
+function values(){return {title:$('title').value.trim()||blank,kind:$('kind').value,detail:$('detail').value.trim(),note:$('note').value.trim(),price:num('price'),cost:num('cost'),stage:$('stage').value}}
+function description(x){
+ return ['Ich verkaufe '+(x.title===blank?'diesen Artikel': '„'+x.title+'“')+'.',x.detail?(x.kind==='Autoteil'?'Teilenummer / Fahrzeug: ':'Größe / Maße: ')+x.detail:'',x.note,'Bei Fragen melde dich gerne.'].filter(Boolean).join('\n\n')
+}
+$('generate').onclick=()=>{let x=values();if(!x.note.startsWith('Ich verkaufe '))$('note').value=description(x);update()}
+function update(){
+ let x=values();$('detailLabel').textContent=x.kind==='Autoteil'?'Teilenummer / Fahrzeug':'Größe und Maße'
+ $('sale').hidden=!sold(x);$('sold').required=sold(x);$('sold').max=day()
+ if(sold(x)&&!$('sold').value&&!sold(editing||{}))$('sold').value=day()
+ $('copyText').textContent=draft(x)||'Ergänze einen Namen oder eine Beschreibung.'
+ let s=$('suggest');s.replaceChildren()
+ let matches=items.filter(y=>sold(y)&&y.id!==editing?.id&&y.kind===x.kind&&y.received!=null&&(x.kind!=='Autoteil'||x.detail&&x.detail===y.detail)).map(y=>Number(y.received)).sort((a,b)=>a-b)
+ if(matches.length>=2){let i=matches.length/2,p=Math.round((matches[Math.floor(i)]+matches[Math.ceil(i)-1])*50)/100;btn(s,'Vorschlag '+money(p)+' übernehmen',()=>{$('price').value=p;update()});node(s,'small',' Median aus '+matches.length+' eigenen Verkäufen dieser Kategorie.')}
+ else node(s,'small','Für einen Vorschlag fehlen vergleichbare Verkäufe.')
+}
+$('editor').oninput=update
+function pics(){
+ let p=$('photosView'),d=$('downloads');p.replaceChildren();d.replaceChildren()
+ for(let path of editing?.photos||[]){
+ let img=photo(p,path),i=d.childElementCount+1
+ btn(d,'Foto '+i+' laden',run(async()=>{let r=await fetch(await source(path));if(!r.ok)throw Error('Foto nicht geladen.');let blob=await r.blob();let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Fundus-'+i+(blob.type.includes('svg')?'.svg':'.jpg');a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}))
+ }
+ for(let f of pendingPics)preview(p,f)
+}
+$('singleFiles').onchange=$('singleCam').onchange=e=>{pendingPics.push(...e.target.files);e.target.value='';pics()}
+function edit(x){
+ editing=x;page('editor');$('editor').reset();$('editorTitle').textContent=x?'Artikel bearbeiten':'Inserieren'
+ for(let k of ['title','note','price','cost','detail','sold','received'])$(k).value=x?.[k]??''
+ if($('title').value===blank)$('title').value=''
+ $('kind').value=x?.kind||$('type').value||allowed[0];$('stage').value=x?.stage||'Entwurf'
+ $('markets').replaceChildren();$('listing').open=false
+ for(let n of platforms)market(n,x?.links.find(l=>l.name===n))
+ for(let l of x?.links||[])if(!platforms.includes(l.name))market('',l)
+ pics();update()
+}
+$('new').onclick=()=>edit(null)
+for(let [n,f] of [['Alles',draft],['Titel',x=>x.title===blank?'':x.title],['Beschreibung',x=>x.note||description(x)],['Preis',x=>x.price==null?'':String(x.price)]])btn($('copies'),n+' kopieren',()=>copy(f(values())))
+link($('copies'),'Kleinanzeigen öffnen','https://www.kleinanzeigen.de/p-anzeige-aufgeben.html')
+link($('copies'),'Vinted öffnen','https://www.vinted.de/items/new')
+$('editor').onsubmit=run(async()=>{
+ let x=values()
+ if(x.title===blank&&!pendingPics.length&&!editing?.photos.length)throw Error('Bitte Foto oder Namen hinzufügen.')
+ x.links=[...$('markets').children].map(f=>f.read()).filter(Boolean)
+ if(new Set(x.links.map(l=>l.name.toLowerCase())).size!==x.links.length)throw Error('Plattform doppelt eingetragen.')
+ if(!sold(x)&&x.links.some(l=>l.state==='Verkauft'))throw Error('Bitte Verkaufsstatus prüfen.')
+ if(x.links.some(active)&&x.stage==='Entwurf')throw Error('Bitte aktive Anzeigen zuerst beenden.')
+ x.sold=sold(x)?$('sold').value:null;x.received=sold(x)?num('received'):null
+ await save(x,pendingPics,editing);back();reset();if(sold(x))tab='Verkäufe';await reload();$('msg').textContent='Artikel gespeichert.'
+})
+
+async function enter(result){
+if(result)await saveSession(result);$('login').hidden=true;$('home').hidden=$('logout').hidden=false;await reload()
+}
+$('logout').onclick=async()=>{const token=session?.access_token;await clearSession();try{await fetch(base+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey,Authorization:'Bearer '+token},keepalive:true})}finally{location.reload()}}
+const callbackUrl='https://marisvth.github.io/fundus-web/'
+const b64url=bytes=>btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
+$('google').onclick=run(async()=>{
+ sessionStorage.setItem('fundus.entry',mode);const verifier=b64url(crypto.getRandomValues(new Uint8Array(48)))
+ const challenge=b64url(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier))))
+ sessionStorage.setItem('fundus.pkce',verifier)
+ const params=new URLSearchParams({provider:'google',redirect_to:callbackUrl,code_challenge:challenge,code_challenge_method:'s256',prompt:'select_account'})
+ location.assign(base+'/auth/v1/authorize?'+params)
+})
+async function start(){
+ $('login').hidden=true
+ const params=new URLSearchParams(location.search)
+ const code=params.get('code'),callback=!!(code||params.has('error')||location.hash.includes('error='))
+ if(callback)history.replaceState(null,'',location.pathname)
+ if(code){
+ let verifier
+ try{verifier=sessionStorage.getItem('fundus.pkce');sessionStorage.removeItem('fundus.pkce')}catch{}
+ if(verifier){
+ try{const result=await api('/auth/v1/token?grant_type=pkce','POST',{auth_code:code,code_verifier:verifier});await saveSession(result);let target=sessionStorage.getItem('fundus.entry');if(['auto','mode'].includes(target)&&target!==mode){location.replace('./'+target+'.html');return}return enter()}catch{}
+ }
+ }
+ let previous=stored(),signedOut=false
+ try{signedOut=localStorage.getItem(sk)==='null'}catch{}
+ if(!previous?.refresh_token&&!signedOut){
+ const copy=await backup('read')
+ if(copy?.refresh_token){session=copy;try{localStorage.setItem(sk,JSON.stringify(copy))}catch{memoryOnly=true}}
+ }
+ if(stored()?.refresh_token){
+ await ensure()
+ await backup('write',session)
+ return enter()
+ }
+ $('login').hidden=false
+ if(callback)$('msg').textContent='Anmeldung nicht abgeschlossen. Bitte direkt in Fundus erneut versuchen.'
+}
+start().catch(err=>{
+ if($('home').hidden){
+ if(stored()?.refresh_token){
+ $('msg').textContent='Sitzung konnte nicht geladen werden. '
+ const retry=document.createElement('button');retry.textContent='Erneut versuchen';retry.onclick=()=>location.reload();$('msg').append(retry)
+ }else{$('login').hidden=false;$('msg').textContent=err.message}
+ }else $('msg').textContent=err.message
+})
+</script></body></html>
