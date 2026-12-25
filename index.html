@@ -1,9 +1,9 @@
-<!doctype html><html lang="de"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><meta name=theme-color content="#143d37"><title>Fundus · Mein Bestand</title>
+<!doctype html><html lang="de"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><meta name=theme-color content="#143d37"><link rel="manifest" href="./fundus.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><title>Fundus · Mein Bestand</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;padding:22px;max-width:880px;background:#f2f3ed;color:#153b35;font:16px/1.45 system-ui}header,nav{display:flex;align-items:center;justify-content:space-between;gap:8px}header{font-weight:900;letter-spacing:3px}h1{font-size:clamp(32px,6vw,48px);letter-spacing:-2px;line-height:1.1}section,article,form{padding:20px;border-radius:20px;background:white;margin:14px 0}form{max-width:570px;margin:auto}input,textarea,select,button{padding:12px;border:1px solid #d5ded6;border-radius:11px;font:inherit;width:100%;margin:5px 0 12px;background:white;color:inherit}button{width:auto;cursor:pointer;font-weight:650}button:disabled{opacity:.5}.main{background:#164a40;color:white}label,small{font-size:14px}#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:14px}article{margin:0;overflow-wrap:anywhere}img{width:80px;height:80px;object-fit:cover;border-radius:9px;margin:3px}article img:first-child{width:100%;height:190px;margin:0}p{white-space:pre-line}#msg{color:#8f421b}h2{margin:6px 0}button+button{margin-left:6px}#login{margin-top:7vh}#login button{width:100%;margin:4px 0}#msg:empty{display:none}
 </style>
 <header>◩ FUNDUS <button hidden id=logout>Abmelden</button></header><p id=msg role=status></p>
-<form id=login><small>PRIVATER BESTAND</small><h1>Ein Platz für<br>deine Stücke.</h1><p>Autoteile, Kleidung und Einzelstücke auf deinem Handy und PC verwalten.</p><button type="button" id="google" class="main">Mit Google anmelden</button><small>Du bleibst in diesem Browser angemeldet. Nutze nur dein eigenes Gerät.</small></form>
+<form id=login><small>PRIVATER BESTAND</small><h1>Ein Platz für<br>deine Stücke.</h1><p>Autoteile, Kleidung und Einzelstücke auf deinem Handy und PC verwalten.</p><button type="button" id="google" class="main">Mit Google anmelden</button><small>Nur auf deinem eigenen Gerät anmelden. · Version 2.1</small></form>
 <main hidden id=home><h1>Mein Bestand</h1><nav><button id=add class=main>＋ Artikel</button><button id=reload>Aktualisieren</button></nav>
 <form hidden id=edit><h2 id=heading></h2>
 <label>Kategorie<select id=category><option>Autoteil</option><option>Kleidung</option><option>Custom-Hose</option></select></label>
@@ -19,42 +19,65 @@
 const $=id=>document.getElementById(id),base='https://tvqapoaodyxhjgbqzaev.supabase.co',apikey='sb_publishable_xT0q6i4FduAQzJosP9p3Dg_w9Hnq1H6',fields=['category','title','detail','note','price','stage']
 let session=null,items=[],editing=null
 const sk='fundus.tvqapoaodyxhjgbqzaev.session.v1'
+function backup(mode,value){
+return new Promise(resolve=>{
+ let db,done=false
+ const finish=v=>{if(done)return;done=true;clearTimeout(timer);db?.close();resolve(v)}
+ const timer=setTimeout(()=>finish(null),2500)
+ try{
+ const open=indexedDB.open('fundus-auth-v2',1)
+ open.onupgradeneeded=()=>open.result.createObjectStore('session')
+ open.onerror=()=>finish(null)
+ open.onsuccess=()=>{
+ db=open.result;if(done){db.close();return}
+ try{
+ const tx=db.transaction('session',mode==='read'?'readonly':'readwrite'), store=tx.objectStore('session')
+ const req=mode==='read'?store.get(sk):mode==='clear'?store.delete(sk):store.put(value,sk)
+ tx.oncomplete=()=>finish(mode==='read'?req.result:true)
+ tx.onabort=()=>finish(null)
+ }catch{finish(null)}
+ }
+ }catch{finish(null)}
+})
+}
 let memoryOnly=false, pending=null
 function stored(){
  if(memoryOnly)return session
  try{return JSON.parse(localStorage.getItem(sk))}catch{memoryOnly=true;return session}
 }
-function saveSession(data){
+async function saveSession(data){
  if(!data.access_token||!data.refresh_token||!data.user?.id)throw Error('Anmeldung unvollständig.')
  session={access_token:data.access_token,refresh_token:data.refresh_token,expires_at:data.expires_at||Date.now()/1000+data.expires_in,user:{id:data.user.id}}
  try{localStorage.setItem(sk,JSON.stringify(session))}catch{memoryOnly=true}
- if(memoryOnly)$('msg').textContent='Browser-Speicher nicht verfügbar. Anmeldung nur bis zum Schließen gültig.'
+ const saved=await backup('write',session)
+ if(memoryOnly&&!saved)$('msg').textContent='Browser-Speicher nicht verfügbar. Anmeldung nur bis zum Schließen gültig.'
 }
-function clearSession(){
+async function clearSession(){
  session=null;items=[];editing=null
- try{localStorage.removeItem(sk)}catch{}
+ try{localStorage.setItem(sk,'null')}catch{}
  $('cards').replaceChildren();$('preview').replaceChildren();$('edit').reset()
  $('home').hidden=$('logout').hidden=true;$('login').hidden=false
+ await backup('clear')
 }
 async function ensure(failed){
  const renew=async()=>{
   let old=stored()
-  if(!old?.refresh_token){clearSession();throw Error('Bitte erneut anmelden.')}
+  if(!old?.refresh_token){await clearSession();throw Error('Bitte erneut anmelden.')}
   session=old
   if(old.expires_at>Date.now()/1000+90&&old.access_token!==failed)return
   let response=await fetch(base+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:old.refresh_token})})
   if(stored()?.refresh_token!==old.refresh_token)throw Error('Sitzung geändert. Bitte neu laden.')
   if(!response.ok){
-   if([400,401,403].includes(response.status)){clearSession();throw Error('Bitte erneut mit Google anmelden.')}
+   if([400,401,403].includes(response.status)){await clearSession();throw Error('Bitte erneut mit Google anmelden.')}
    throw Error('Verbindung unterbrochen. Bitte neu laden.')
   }
   let fresh=await response.json()
-  if(stored()?.refresh_token===old.refresh_token)saveSession(fresh)
+  if(stored()?.refresh_token===old.refresh_token)await saveSession(fresh)
  }
  if(!pending)pending=(navigator.locks?navigator.locks.request(sk,renew):renew()).finally(()=>pending=null)
  return pending
 }
-window.addEventListener('storage',e=>{if((e.key===sk||e.key===null)&&!e.newValue&&session)location.reload()})
+window.addEventListener('storage',e=>{if((e.key===sk||e.key===null)&&(!e.newValue||e.newValue==='null')&&session)location.reload()})
 window.addEventListener('pageshow',e=>{if(e.persisted&&session&&!stored())location.reload()})
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&session)ensure().catch(err=>$('msg').textContent=err.message)})
 async function api(path,method='GET',body,retry=true){
@@ -70,9 +93,9 @@ return r.status===204?null:r.json()
 }
 function run(fn){return async e=>{e.preventDefault();$('msg').textContent='';let buttons=[...document.querySelectorAll('button')];buttons.forEach(b=>b.disabled=true);try{await fn(e)}catch(err){$('msg').textContent=err.message;scrollTo(0,0)}finally{buttons.forEach(b=>b.disabled=false)}}}
 async function enter(result){
-if(result)saveSession(result);$('login').hidden=true;$('home').hidden=$('logout').hidden=false;await reload()
+if(result)await saveSession(result);$('login').hidden=true;$('home').hidden=$('logout').hidden=false;await reload()
 }
-$('logout').onclick=async()=>{const token=session?.access_token;clearSession();try{await fetch(base+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey,Authorization:'Bearer '+token},keepalive:true})}finally{location.reload()}}
+$('logout').onclick=async()=>{const token=session?.access_token;await clearSession();try{await fetch(base+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey,Authorization:'Bearer '+token},keepalive:true})}finally{location.reload()}}
 async function reload(){items=await api('/rest/v1/fundus_items?select=*&order=created_at.desc');render()}
 $('reload').onclick=run(reload)
 function draft(x){return [x.title,x.detail,x.note,x.price!=null?Number(x.price).toLocaleString('de-DE',{style:'currency',currency:'EUR'}):''].filter(Boolean).join('\n\n')}
@@ -109,17 +132,38 @@ $('google').onclick=run(async()=>{
  const params=new URLSearchParams({provider:'google',redirect_to:callbackUrl,code_challenge:challenge,code_challenge_method:'s256',prompt:'select_account'})
  location.assign(base+'/auth/v1/authorize?'+params)
 })
-async function finishGoogle(){
+async function start(){
+ $('login').hidden=true
  const params=new URLSearchParams(location.search)
- if(!params.has('code')&&!params.has('error')&&!location.hash.includes('error=')){
- if(stored()?.refresh_token){$('login').hidden=true;try{await ensure();await enter()}catch(err){if(!session||$('home').hidden)$('login').hidden=false;$('msg').textContent=err.message+' Seite ggf. neu laden.'}}
- return
+ const code=params.get('code'),callback=!!(code||params.has('error')||location.hash.includes('error='))
+ if(callback)history.replaceState(null,'',location.pathname)
+ if(code){
+ let verifier
+ try{verifier=sessionStorage.getItem('fundus.pkce');sessionStorage.removeItem('fundus.pkce')}catch{}
+ if(verifier){
+ try{const result=await api('/auth/v1/token?grant_type=pkce','POST',{auth_code:code,code_verifier:verifier});return enter(result)}catch{}
  }
- history.replaceState(null,'',location.pathname)
- const verifier=sessionStorage.getItem('fundus.pkce')
- sessionStorage.removeItem('fundus.pkce')
- if(!verifier||!params.get('code'))throw Error('Anmeldung abgebrochen. Bitte erneut mit Google anmelden.')
- await enter(await api('/auth/v1/token?grant_type=pkce','POST',{auth_code:params.get('code'),code_verifier:verifier}))
+ }
+ let previous=stored(),signedOut=false
+ try{signedOut=localStorage.getItem(sk)==='null'}catch{}
+ if(!previous?.refresh_token&&!signedOut){
+ const copy=await backup('read')
+ if(copy?.refresh_token){session=copy;try{localStorage.setItem(sk,JSON.stringify(copy))}catch{memoryOnly=true}}
+ }
+ if(stored()?.refresh_token){
+ await ensure()
+ await backup('write',session)
+ return enter()
+ }
+ $('login').hidden=false
+ if(callback)$('msg').textContent='Anmeldung nicht abgeschlossen. Bitte direkt in Fundus erneut versuchen.'
 }
-finishGoogle().catch(()=>{$('msg').textContent='Google-Anmeldung nicht abgeschlossen. Bitte im selben Tab erneut versuchen.'})
+start().catch(err=>{
+ if($('home').hidden){
+ if(stored()?.refresh_token){
+ $('msg').textContent='Sitzung konnte nicht geladen werden. '
+ const retry=document.createElement('button');retry.textContent='Erneut versuchen';retry.onclick=()=>location.reload();$('msg').append(retry)
+ }else{$('login').hidden=false;$('msg').textContent=err.message}
+ }else $('msg').textContent=err.message
+})
 </script></html>
