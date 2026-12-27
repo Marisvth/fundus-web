@@ -146,7 +146,7 @@ header{gap:8px}nav a{padding:8px 4px}#dock{position:fixed;bottom:0;left:0;right:
 </style></head><body>
 <header><div class="logo"><i data-icon="box"></i>Fundus</div><nav id="nav"></nav><div class="row"><button id="reload" aria-label="Bestand neu laden" hidden data-icon="refresh"></button><button id="logout" hidden>Abmelden</button></div></header>
 <p id="msg" role="status"></p>
-<section class="panel" id="login" hidden><div class="art" aria-hidden="true"><i data-icon="auto"></i><i data-icon="mode"></i><i data-icon="box"></i></div><h1>Fundus Klamotten</h1><p>Dein Lager, deine Werkstatt und deine Verkäufe. Erfasse Artikel am Handy und arbeite am PC weiter.</p><button class="primary" id="google">Mit Google anmelden</button><small>Privater Bestand · Fundus 3.6</small></section>
+<section class="panel" id="login" hidden><div class="art" aria-hidden="true"><i data-icon="auto"></i><i data-icon="mode"></i><i data-icon="box"></i></div><h1>Fundus Klamotten</h1><p>Dein Lager, deine Werkstatt und deine Verkäufe. Erfasse Artikel am Handy und arbeite am PC weiter.</p><button class="primary" id="google">Mit Google anmelden</button><small>Privater Bestand · Fundus 3.7</small></section>
 <main id="home" hidden>
 <section id="dashboard"><div id="dock" role="group" aria-label="Bereiche"></div>
 <div class="row spread hero"><div><h1 id="heading"></h1><p class="muted" id="sub"></p></div><div class="row"><button id="new" data-icon="plus">Artikel</button><button class="primary" id="snap" aria-label="Fotos als Artikel erfassen" data-icon="camera">Fotos</button></div></div>
@@ -659,6 +659,8 @@ function render(){
  let report=$('report'),grid=$('grid');report.replaceChildren();lazyPhotos.disconnect();grid.replaceChildren()
  if(area==='Inserate'){
  let row=node(report,'div','');row.className='row channels'
+ const sellers=new Set(items.flatMap(x=>x.links.filter(l=>l.name==='Kleinanzeigen'&&/^[0-9]{1,15}$/.test(l.seller)).map(l=>l.seller)))
+ if(!cur||cur==='Kleinanzeigen')for(let seller of sellers)link(row,'Verkäuferprofil','https://www.kleinanzeigen.de/s-bestandsliste.html?userId='+seller)
  for(let name of ['',...platforms]){
  let b=btn(row,name||'Alle',()=>{$('platform').value=name;render()},cur===name?'on':'')
  b.setAttribute('aria-pressed',String(cur===name))
@@ -702,7 +704,7 @@ function render(){
  if(x.place)node(info,'small',x.place)
  if(pants(x)&&!sold(x)){node(info,'small',progress(x.work));meter(info,x.work)}
  let bar=node(a,'div','');bar.className='links'
- for(let l of x.links){let t=l.name+' · '+l.state;if(valid(l.url))link(bar,t,l.url);else node(bar,'span',t)}
+ for(let l of x.links){let t=l.name+' · '+l.state+(l.name==='Kleinanzeigen'&&l.adId?' · '+l.adId+(l.vb?' · VB':''):'');if(valid(l.url))link(bar,t,l.url);else node(bar,'span',t)}
  if(issues(x).length)btn(bar,'Prüfen',()=>{go('Inserate','Fristen')},'urgent')
  if(area==='Werkstatt')btn(bar,'Schritte bearbeiten',()=>quick(x,'plans'))
  else if(area==='Inserate')btn(bar,'Inserat bearbeiten',()=>quick(x,'listing'))
@@ -817,6 +819,7 @@ function market(name,old){
  let url=field('Anzeigenlink','url');url.value=old?.url||'';url.placeholder='https://…'
  const ka=name==='Kleinanzeigen'
  let posted=ka?field('Eingestellt am','date'):null
+ if(ka&&old?.adId)node(f,'small','Anzeigen-ID '+old.adId+(old.vb?' · VB beim Import':''))
  if(ka){posted.max=day();posted.value=old?.posted||''}
  let end=field(ka?'Bestätigter Ablauf (optional)':'Läuft ab am','date');end.value=ka&&old?.estimated?'':old?.end||''
  function dueDate(){
@@ -836,7 +839,7 @@ function market(name,old){
  if(!state.selectedIndex&&!url.value&&!end.value&&!posted?.value)return null
  let key=name||platformName(custom.value)
  if(!key||state.selectedIndex<=0||url.value&&!valid(url.value))throw Error('Bitte Plattform, Status und ggf. gültigen https-Link prüfen.')
- return {name:key,state:state.value,url:url.value,end:dueDate(),...(ka?{posted:posted.value,estimated:!!posted.value&&!end.value}:{}),date:!f.checked&&old?.state===state.value&&old.url===url.value?old.date:Date.now()}
+ return {...(ka&&old?.url===url.value?{seller:old.seller,adId:old.adId,vb:old.vb}:{}),name:key,state:state.value,url:url.value,end:dueDate(),...(ka?{posted:posted.value,estimated:!!posted.value&&!end.value}:{}),date:!f.checked&&old?.state===state.value&&old.url===url.value?old.date:Date.now()}
  }
  state.onchange=()=>{
  const states=[...$('markets').querySelectorAll('select')].map(s=>s.value)
