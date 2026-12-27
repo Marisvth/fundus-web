@@ -123,15 +123,35 @@ header{gap:8px}nav a{padding:8px 4px}#dock{position:fixed;bottom:0;left:0;right:
 .art svg{width:37px;height:37px;stroke-width:1.55}
 @media(max-width:820px){.art{margin:-24px -24px 24px}}
 @media(max-width:370px){.channels{gap:4px}.channels button{font-size:12px;padding:8px 7px}}
+#agenda{padding:0 16px;margin-top:12px;border-color:#cddfcf;background:#eaf3e7}
+#agenda summary{padding:12px 0;font-size:14px}#agenda summary span{float:right;color:#135134}
+#agenda>div{margin:0;padding-bottom:10px}.todo{width:100%;text-align:left;justify-content:space-between;background:transparent;padding:10px 0;border:none;border-top:1px solid #d5e4d3;border-radius:0;overflow-wrap:anywhere}
+.todo small{display:block;font-weight:450}.todo>span:last-child{font-size:22px}
+#cut{margin:14px 0;padding:14px;font-size:14px}#cut .row{margin-top:12px}
+#pattern{padding:12px;border-radius:12px;background:#153c34;color:white;margin:10px 0}
+#pattern small,#pattern h3{color:#d5fb90}
+.cutMap{display:grid;gap:5px;margin:12px auto;max-width:290px}
+.cutMap i{height:80px;background:#376054;border:1px dashed #cbe2d3;padding:6px}
+.cutMap i:after{content:'';display:block;width:100%;height:100%;clip-path:polygon(50% 0,100% 100%,0 100%);background:repeating-linear-gradient(45deg,#cdff76 0 6px,#b6e865 6px 8px)}
+#showPair{margin:10px 0;background:#153c34;color:white}
+#pairView{width:min(97vw,1050px);max-width:97vw;border:none;border-radius:20px;padding:14px;color:var(--ink)}
+#pairView::backdrop{background:#102e29db}
+#pairView .pair{margin:12px 0;text-align:center}#pairView img{width:100%;height:55vh;object-fit:contain;background:#eef2ec;border-radius:10px;margin:10px 0}
+#photosView .remove{display:block;font-size:12px;padding:7px;width:110px}
+@media(max-width:500px){#pairView img{height:34vh}#cut{padding:10px}#cut label{font-size:12px}}
+#exportBox{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin-top:12px}
+#exportBox p,#exportBox small{display:block;margin-top:7px}
+#exportBox button,#cut .row button{font-size:13px;padding:10px}
+#cut #outline{background:var(--ink);color:white}
 </style></head><body>
 <header><div class="logo"><i data-icon="box"></i>Fundus</div><nav id="nav"></nav><div class="row"><button id="reload" aria-label="Bestand neu laden" hidden data-icon="refresh"></button><button id="logout" hidden>Abmelden</button></div></header>
 <p id="msg" role="status"></p>
-<section class="panel" id="login" hidden><div class="art" aria-hidden="true"><i data-icon="auto"></i><i data-icon="mode"></i><i data-icon="box"></i></div><h1>Fundus Autoteile</h1><p>Dein Lager, deine Werkstatt und deine Verkäufe. Erfasse Artikel am Handy und arbeite am PC weiter.</p><button class="primary" id="google">Mit Google anmelden</button><small>Privater Bestand · Fundus 3.3</small></section>
+<section class="panel" id="login" hidden><div class="art" aria-hidden="true"><i data-icon="auto"></i><i data-icon="mode"></i><i data-icon="box"></i></div><h1>Fundus Autoteile</h1><p>Dein Lager, deine Werkstatt und deine Verkäufe. Erfasse Artikel am Handy und arbeite am PC weiter.</p><button class="primary" id="google">Mit Google anmelden</button><small>Privater Bestand · Fundus 3.4</small></section>
 <main id="home" hidden>
 <section id="dashboard"><div id="dock" role="group" aria-label="Bereiche"></div>
 <div class="row spread hero"><div><h1 id="heading"></h1><p class="muted" id="sub"></p></div><div class="row"><button id="new" data-icon="plus">Artikel</button><button class="primary" id="snap" aria-label="Fotos als Artikel erfassen" data-icon="camera">Fotos</button></div></div>
 <div class="stats" id="stats"></div>
-<small id="hint"></small><div class="tools"><input type="search" id="search" placeholder="Suchen …" aria-label="Suche"><button id="filters" aria-expanded="false" aria-controls="options" data-icon="filter">Filter</button><button id="layout" aria-label="Listenansicht"></button></div>
+<small id="hint"></small><details id="agenda" hidden></details><div class="tools"><input type="search" id="search" placeholder="Suchen …" aria-label="Suche"><button id="filters" aria-expanded="false" aria-controls="options" data-icon="filter">Filter</button><button id="layout" aria-label="Listenansicht"></button></div>
  <div id="options" hidden><select id="type" aria-label="Kategorie"></select><select id="platform" aria-label="Plattform"></select><select id="sorting" aria-label="Sortierung"><option>Standard</option><option value="name">Name A–Z</option><option value="place">Lagerort</option><option value="high">Preis absteigend</option><option value="low">Preis aufsteigend</option></select></div>
  <div class="row"><small id="scope"></small><button id="clear" hidden>Filter löschen</button></div>
 <div class="strip" id="tabs"></div><div id="report"></div><div id="grid"></div>
@@ -140,7 +160,7 @@ header{gap:8px}nav a{padding:8px 4px}#dock{position:fixed;bottom:0;left:0;right:
 <section id="capture" hidden><button class="close">← Zurück</button><div class="panel"><h2>Fotos in Artikel umwandeln</h2><p class="muted">Jedes Bild wird ein eigener Artikel. Namen kannst du später am PC ergänzen. Für mehrere Ansichten eines Artikels nutze „+ Artikel“.</p>
 <label>Bereich<select id="batchType"></select></label><div class="row"><label class="btn primary" data-icon="camera">Kamera<input hidden id="camera" type="file" accept="image/*" capture="environment"></label><label class="btn">Fotomediathek<input id="gallery" hidden type="file" accept="image/*" multiple></label></div><div id="queue"></div><button id="upload" class="dark" hidden></button></div></section>
 <form hidden id="editor"><div class="row spread"><button type="button" class="close">← Zurück</button><h2 id="editorTitle"></h2></div>
-<div id="jumps"></div><div class="panel" id="basic"><div id="photosView" class="row"></div><div class="row"><label class="btn" data-icon="camera">Kamera<input hidden id="singleCam" type="file" accept="image/*" capture="environment"></label><label class="btn">Fotomediathek<input hidden id="singleFiles" type="file" accept="image/*" multiple></label></div>
+<div id="jumps"></div><div class="panel" id="basic"><div id="photosView" class="row"></div><button hidden id="showPair" type="button">Vorher & Nachher vergleichen</button><div class="row"><label class="btn" data-icon="camera">Kamera<input hidden id="singleCam" type="file" accept="image/*" capture="environment"></label><label class="btn">Fotomediathek<input hidden id="singleFiles" type="file" accept="image/*" multiple></label></div>
 <label>Kategorie<select id="kind"></select></label><label>Name (optional)<input id="title" maxlength="130" placeholder="Später benennen"></label>
 <label for="detail" id="detailLabel">Größe und Maße</label><input id="detail" aria-labelledby="detailLabel">
 <label>Beschreibung<textarea rows="4" id="note" placeholder="Zustand, Besonderheiten, Mängel"></textarea></label><button type="button" id="generate">Beschreibung erstellen</button>
@@ -157,6 +177,25 @@ header{gap:8px}nav a{padding:8px 4px}#dock{position:fixed;bottom:0;left:0;right:
 <label>Mehrweite je Bein (cm)<input id="extra" type="number" step=".1" min="0" inputmode="decimal"></label>
 </div><b id="goal"></b>
 <div class="pair"><label>Stoff<input id="textile" maxlength="120"></label><label>Bedarf (m)<input id="fabric" type="number" min="0" step=".01" inputmode="decimal"></label></div>
+<details id="cut"><summary>Stoffrechner & Plottervorlage</summary><div>
+<p>Die Mehrweite oben gilt für ein ganzes Hosenbein. Bei zwei Einsätzen teilen wir sie gleichmäßig auf beide Nähte auf.</p>
+<label>Einsätze je Bein<select id="inserts"><option value="2">Innen und außen · 2</option><option value="1">Nur eine Naht · 1</option></select></label>
+<div class="pair">
+<label>Einsatzhöhe (cm)<input type="number" id="rise" min="0.1" step=".1" inputmode="decimal"></label>
+<label>Nutzbreite Stoff (cm)<input type="number" id="roll" min="0.1" step=".1" inputmode="decimal"></label>
+<label>Nahtzugabe (cm)<input type="number" id="seam" min="0" step=".1" inputmode="decimal"></label>
+<label>Saumzugabe (cm)<input type="number" id="hem" min="0" step=".1" inputmode="decimal"></label>
+<label>Reserve (%)<input type="number" id="reserve" min="0" step="1" inputmode="numeric"></label>
+<label>Preis je Meter (€)<input type="number" id="rate" min="0" step=".01" inputmode="decimal"></label>
+</div>
+<div id="pattern"></div>
+<small>Schätzung für beide Beine in gleich ausgerichteten Reihen. Rechteckige Stoffstücke mit Zugabe oben und seitlich, Saum unten. Muster und Einlaufen zusätzlich berücksichtigen. Die Skizze ist schematisch. Die seitliche Zugabe wird senkrecht zur schrägen Naht gemessen.</small>
+<div id="exportBox" hidden><h3>Schablone in Originalgröße</h3>
+ <p>Eine Vorlage pro Einsatz. Spitze oben, Saum unten. Vor dem Zuschnitt mit Papier testen.</p>
+ <div class="row"><button type="button" id="paper">Kontrollblatt · SVG</button><button type="button" id="outline">Plotterkontur · SVG</button></div>
+ <small>Kontrollblatt bei 100 % ausgeben und 50 mm nachmessen. Gestrichelt sind Naht und Saumlinie. Die Plotterdatei enthält nur die Außenkontur inklusive Zugaben. Importmaße im Plotter prüfen.</small></div>
+ <div class="row"><button id="takeLength" type="button">Bedarf übernehmen</button><button id="takeCost" type="button">Materialkosten übernehmen</button></div>
+</div></details>
 <h3>Arbeitsschritte</h3><div class="row" id="plans"></div><p id="progress"></p>
 <div id="steps"></div><label class="release"><input id="ready" type="checkbox"> Verkaufsfertig</label>
 </section>
@@ -165,7 +204,7 @@ header{gap:8px}nav a{padding:8px 4px}#dock{position:fixed;bottom:0;left:0;right:
 <details id="listing"><summary>Vinted und weitere Plattformen</summary><div><small>Manueller Stand. Trage das tatsächliche Ablaufdatum ein. Drei Tage vorher erscheint die Anzeige unter „Prüfen“.</small><div id="markets"></div><button id="more" type="button">＋ Plattform</button></div></details>
 <details open><summary>Anzeige vorbereiten</summary><div><p id="copyText"></p><div class="row" id="copies"></div><div id="downloads" class="row"></div><p class="muted">Text und Fotos übernehmen, dann auf der Plattform veröffentlichen.</p></div></details>
 <div class="row spread sticky"><button type="button" class="close">Abbrechen</button><button class="primary">Artikel speichern</button></div></form></main>
-<dialog id="zoom"><button type="button" id="closeZoom">Schließen</button> Zum Zoomen antippen<div><img alt="Foto in Großansicht" id="big"></div></dialog><script>
+<dialog id="pairView" aria-label="Fotovergleich"><div class="row spread"><h3>Fotovergleich</h3><button id="pairClose">Schließen</button></div><div class="pair"><div id="Vorher"></div><div id="Nachher"></div></div></dialog><dialog id="zoom"><button type="button" id="closeZoom">Schließen</button> Zum Zoomen antippen<div><img alt="Foto in Großansicht" id="big"></div></dialog><script>
 const demo=false;
 
 const $=id=>document.getElementById(id),base='https://tvqapoaodyxhjgbqzaev.supabase.co',apikey='sb_publishable_xT0q6i4FduAQzJosP9p3Dg_w9Hnq1H6',fields=['category','title','detail','note','price','stage']
@@ -280,7 +319,132 @@ function progress(w={}){
  const next=operations.find((_,i)=>w.steps?.[i]===1)
  return w.ready?'Verkaufsfertig':!planned.length?'Unbearbeitet':done.length+'/'+planned.length+' · '+(next||'Freigabe offen')
 }
+function agenda(stock,due,sales){
+ let root=$('agenda')
+ root.replaceChildren()
+ root.hidden=area!=='Bestand'||tab!=='Bestand'
+ if(root.hidden)return
+ let entries=new Map()
+ function add(x,why,id){if(!entries.has(x.id))entries.set(x.id,{x,why,id})}
+ for(let {x,l,why} of due)if(sold(x)||l.end&&l.end<=day(3))add(x,why+' · '+l.name,'listing')
+ for(let x of stock)if(pants(x)&&x.work?.ready&&!online(x))add(x,'Verkaufsfertig · Inserat vorbereiten','listing')
+ for(let {x,l,why} of due)add(x,why+' · '+l.name,'listing')
+ for(let x of stock)if(openWork(x)){
+ let next=operations.find((_,i)=>x.work?.steps?.[i]===1)
+ add(x,next||(x.work?.steps?.some(Boolean)?'Freigabe prüfen':'Arbeitsschritte planen'),'plans')
+ }
+ for(let x of sales)if(!complete(x))add(x,'Verkaufsbeträge ergänzen','pricing')
+ if(!entries.size){root.hidden=true;return}
+ let summary=node(root,'summary','')
+ node(summary,'b','Heute · '+new Date().toLocaleDateString('de-DE',{day:'numeric',month:'short'}))
+ node(summary,'span',entries.size===1?'1 Aufgabe':entries.size+' Aufgaben')
+ let list=node(root,'div','')
+ function show(limit){
+ list.replaceChildren()
+ for(let {x,why,id} of [...entries.values()].slice(0,limit)){
+ let row=btn(list,'',()=>quick(x,id),'todo')
+ let box=node(row,'span','')
+ node(box,'b',x.title)
+ node(box,'small',why)
+ node(row,'span','→')
+ }
+ if(entries.size>limit)btn(list,'Alle '+entries.size+' anzeigen',()=>show(entries.size))
+ }
+ show(4)
+}
+const cutDefaults={inserts:2,rise:'',roll:140,seam:1,hem:3,reserve:10,rate:''}
+function readCut(){return Object.fromEntries(Object.keys(cutDefaults).map(k=>[k,num(k)]))}
+function estimate(w){
+ const {rise,roll,seam,hem,reserve,inserts,rate}=w.cut
+ if(!(w.extra>=0.1&&rise>=0.1&&roll>0&&[seam,hem,reserve].every(n=>n!=null&&n>=0)))return
+ const count=inserts*2,base=w.extra/inserts
+ const slope=base/(2*rise),offset=seam*Math.hypot(1,slope)
+ const wide=base+2*(offset+hem*slope),high=rise+seam+hem
+ const per=Math.min(count,Math.floor((roll+1e-8)/wide))
+ if(!Number.isFinite(wide+high+reserve)||wide>10000||high>10000)return {error:'Bitte Maße prüfen.'}
+ if(!per)return {error:'Stoff zu schmal für einen Einsatz.'}
+ const rows=Math.ceil(count/per),length=Math.ceil(high*rows*(1+reserve/100)-1e-8)/100
+ return {base,count,wide,high,offset,per,rows,length,cost:rate==null?null:Math.round(length*rate*100)/100}
+}
+function patternFile(w,guide){
+ const v=estimate(w)
+ if(!v||v.error)return
+ const {rise,seam}=w.cut
+ const mm=n=>Number((n*10).toFixed(4))
+ const W=mm(v.wide),H=mm(v.high),mid=W/2,tip=mm(seam),end=mm(rise+seam),half=mm(v.base)/2,d=mm(v.offset)
+ const cut='M'+(mid-d)+' 0 H'+(mid+d)+' V'+tip+' L'+W+' '+H+' H0 L0 '+tip+' Z'
+ const stitch='M'+(mid-half)+' '+end+' L'+mid+' '+tip+' L'+(mid+half)+' '+end+' Z'
+ const width=guide?Math.max(W+20,80):W,height=guide?H+40:H
+ const lines=guide?'<path d="'+stitch+'" stroke="#17785c" stroke-dasharray="3 2"/>':''
+ const scale=guide?'<g transform="translate(10 '+(H+22)+')"><path d="M0 -3V3 M0 0H50 M50 -3V3" stroke="#111" fill="none" stroke-width=".3"/><text x="0" y="9" font-size="4" font-family="sans-serif">50 mm</text></g>':''
+ return '<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'mm" height="'+height+'mm" viewBox="0 0 '+width+' '+height+'"><g transform="translate('+(guide?'10 10':'0 0')+')" stroke="#111" stroke-width=".2" fill="none"><path d="'+cut+'"/>'+lines+'</g>'+scale+'</svg>'
+}
+for(const [id,guide] of [['outline',false],['paper',true]]){
+ $(id).onclick=()=>{
+ const w=readWork(),svg=patternFile(w,guide)
+ if(!svg)return
+ const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}))
+ let a=document.createElement('a')
+ a.href=url;a.download='Fundus-'+(guide?'Kontrolle':'Kontur')+'-'+w.cut.inserts*2+'x.svg'
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)
+ }
+}
+
+const cm=n=>n.toLocaleString('de-DE',{maximumFractionDigits:2})
+function drawCut(w){
+ let p=$('pattern'),v=estimate(w);p.replaceChildren()
+ $('exportBox').hidden=!v||!!v.error
+ $('takeLength').hidden=!v||!!v.error
+ $('takeCost').hidden=v?.cost==null
+ if(!v||v.error){node(p,'p',v?.error||'Mehrweite, Einsatzhöhe, Stoffbreite und Zugaben eintragen.');return}
+ let {base,count,wide,high,per,rows,length,cost}=v
+ node(p,'h3',count+' Dreiecke · '+cm(length)+' m'+(cost==null?'':' · '+money(cost)))
+ node(p,'p','Je Dreieck fertig '+cm(base)+' cm breit und '+cm(w.cut.rise)+' cm hoch.')
+ node(p,'p','Plottermaß '+cm(wide*10)+' × '+cm(high*10)+' mm')
+ if(wide>30)node(p,'p','Breiter als 30 cm. Nutzbreite des Plotters prüfen.')
+ let map=node(p,'div','');map.className='cutMap'
+ map.style.gridTemplateColumns='repeat('+per+',1fr)'
+ for(let i=0;i<count;i++)node(map,'i','')
+ node(p,'small',rows+(rows===1?' Reihe':' Reihen')+' · Stücke à '+cm(Math.ceil(wide*100)/100)+' × '+cm(high)+' cm · inkl. '+w.cut.reserve+' % Reserve bei der Stofflänge')
+}
+for(let [id,target,key] of [['takeLength','fabric','length'],['takeCost','material','cost']]){
+ $(id).onclick=()=>{
+ let n=estimate(readWork())?.[key]
+ if(n==null)return
+ if(num(target)!=null&&num(target)!==n&&!confirm('Bisherigen Wert durch '+cm(n)+(target==='fabric'?' m':' €')+' ersetzen?'))return
+ $(target).value=n;update();$(id).textContent='✓ Übernommen'
+ }
+}
+function compareReady(){
+ $('showPair').hidden=!['Vorher','Nachher'].every(role=>roles.includes(role))
+}
+function pairPhoto(role){
+ let pane=$(role);pane.replaceChildren()
+ let ids=roles.flatMap((r,i)=>r===role?[i]:[])
+ let title=node(pane,'b',role)
+ let slot=node(pane,'div','')
+ let idx=0
+ function paint(){
+ slot.replaceChildren()
+ let i=ids[idx],paths=editing?.photos||[]
+ if(i<paths.length)photo(slot,paths[i])
+ else preview(slot,pendingPics[i-paths.length])
+ title.textContent=role+(ids.length>1?' · '+(idx+1)+'/'+ids.length:'')
+ }
+ paint()
+ if(ids.length>1)btn(pane,'Weiter →',()=>{idx=(idx+1)%ids.length;paint()})
+}
+$('showPair').onclick=()=>{
+ $('pairView').showModal()
+ pairPhoto('Vorher');pairPhoto('Nachher')
+}
+$('pairClose').onclick=()=>$('pairView').close()
+function clearPair(){for(let k of ['Vorher','Nachher'])$(k).replaceChildren()}
+$('pairView').onclose=clearPair
+
 function setupWork(w={}){
+ $('cut').open=false
+ for(let [k,d] of Object.entries(cutDefaults))$(k).value=w.cut&&Object.hasOwn(w.cut,k)?w.cut[k]??'':d
  $('steps').replaceChildren()
  operations.forEach((op,i)=>{
   let row=node($('steps'),'label',op),s=node(row,'select','')
@@ -290,12 +454,15 @@ function setupWork(w={}){
  $('ready').checked=!!w.ready
 }
 function readWork(){
- return {steps:[...$('steps').querySelectorAll('select')].map(s=>s.selectedIndex),ready:$('ready').checked,
+ return {cut:readCut(),steps:[...$('steps').querySelectorAll('select')].map(s=>s.selectedIndex),ready:$('ready').checked,
  waist:num('waist'),leg:num('leg'),width:num('width'),extra:num('extra'),fabric:num('fabric'),textile:$('textile').value.trim()}
 }
 function workshop(x){
  $('workJump').hidden=$('work').hidden=!pants(x)
  let w=readWork()
+ $('takeLength').textContent='Bedarf übernehmen'
+ $('takeCost').textContent='Materialkosten übernehmen'
+ drawCut(w)
  $('progress').textContent=progress(w)
  $('goal').textContent=w.width!=null&&w.extra!=null?'Zielumfang je Bein '+Number((w.width+w.extra).toFixed(2)).toLocaleString('de-DE')+' cm':''
  $('balance').textContent='Kosten '+money(expense(x))+' · '+(sold(x)?'Gewinn ':'Möglicher Gewinn ')+money(x.cost!=null&&x.material!=null&&(sold(x)?num('received'):x.price)!=null?(sold(x)?num('received'):x.price)-expense(x):null)
@@ -443,7 +610,7 @@ function render(){
  $('platform').value=old;if($('platform').selectedIndex<0)$('platform').value=''
  let data=base.filter(x=>(!$('type').value||x.kind===$('type').value)&&(!$('platform').value||x.links.some(l=>l.name===$('platform').value))&&[x.title,x.detail,x.note,x.kind,x.place,x.work?.textile].join(' ').toLowerCase().includes($('search').value.toLowerCase()))
  let stock=data.filter(x=>!sold(x)),sales=data.filter(sold).sort((a,b)=>(b.sold||'').localeCompare(a.sold||'')),live=stock.filter(listed)
- let due=data.flatMap(issues)
+ let due=data.flatMap(issues);agenda(stock,due,sales)
  const sum=(rows,fn)=>rows.reduce((n,x)=>n+Math.round(100*fn(x)),0)/100
  const rev=sum(sales,x=>Number(x.received||0)),cost=sum(sales,expense),capital=sum(stock,expense)
  const known=sales.filter(complete),profit=sum(known,x=>x.received-expense(x))
@@ -596,7 +763,9 @@ function page(id){
  for(let k of ['dashboard','editor','capture'])$(k).hidden=id!==k
  $('msg').textContent='';$('reload').hidden=id!=='dashboard';scrollTo(0,0)
 }
-function back(){editing=null;roles=[];pendingPics=[];batch=[];$('editor').reset();$('queue').replaceChildren();$('photosView').replaceChildren();page('dashboard');render();scrollTo(0,previousY)}
+function back(){
+ $('pairView').close();clearPair();$('pattern').replaceChildren()
+ editing=null;roles=[];pendingPics=[];batch=[];$('editor').reset();$('queue').replaceChildren();$('photosView').replaceChildren();page('dashboard');render();scrollTo(0,previousY)}
 document.querySelectorAll('.close').forEach(b=>b.onclick=()=>{if(confirm('Ungespeicherte Eingaben verwerfen?'))back()})
 $('snap').onclick=()=>{page('capture');$('batchType').value=area==='Werkstatt'?'Custom-Hose':$('type').value||allowed[0];queue()}
 function queue(){
@@ -607,7 +776,7 @@ function queue(){
  }
  $('upload').hidden=!batch.length;$('upload').textContent=batch.length+' Artikel speichern'
 }
-function preview(p,f){let img=node(p,'img','');img.className='thumb';img.src=URL.createObjectURL(f);let watcher=new MutationObserver(()=>{if(!img.isConnected){URL.revokeObjectURL(img.src);watcher.disconnect()}});watcher.observe($('home'),{subtree:true,childList:true})}
+function preview(p,f){let img=node(p,'img','');img.className='thumb';img.src=URL.createObjectURL(f);let watcher=new MutationObserver(()=>{if(!img.isConnected){URL.revokeObjectURL(img.src);watcher.disconnect()}});watcher.observe(document.body,{subtree:true,childList:true})}
 $('camera').onchange=$('gallery').onchange=e=>{for(let file of e.target.files)batch.push({file,title:''});e.target.value='';queue()}
 $('upload').onclick=run(async()=>{
  while(batch.length){let q=batch[0];$('msg').textContent='Noch '+batch.length+' zu speichern …'
@@ -668,6 +837,7 @@ $('generate').onclick=()=>{let x=values();if(!x.note.startsWith('Ich verkaufe ')
 function update(){
  let x=values();workshop(x);$('detailLabel').textContent=x.kind==='Autoteil'?'Teilenummer / Fahrzeug':'Größe und Maße'
  for(let sel of $('steps').querySelectorAll('select'))sel.dataset.step=sel.selectedIndex
+ for(let el of $('cut').querySelectorAll('input'))el.disabled=!pants(x)
  $('sale').hidden=!sold(x);$('sold').required=sold(x);$('sold').max=day()
  if(sold(x)&&!$('sold').value&&!sold(editing||{}))$('sold').value=day()
  $('copyText').textContent=draft(x)||'Ergänze einen Namen oder eine Beschreibung.'
@@ -677,6 +847,9 @@ function update(){
  else node(s,'small','Für einen Vorschlag fehlen vergleichbare Verkäufe.')
 }
 $('editor').oninput=update
+ $('editor').addEventListener('invalid',e=>{
+ let group=e.target.closest('details');if(group)group.open=true
+ },true)
 function pics(){
  let p=$('photosView'),d=$('downloads');p.replaceChildren();d.replaceChildren()
  for(let path of editing?.photos||[]){
@@ -686,10 +859,15 @@ function pics(){
  function slot(i){
  let box=node(p,'div',''),s=node(box,'select','')
  options(s,['Artikelbild','Vorher','Nachher']);s.value=roles[i]||'Artikelbild';s.setAttribute('aria-label','Foto '+(i+1))
- s.onchange=()=>roles[i]=s.value
+ s.onchange=()=>{roles[i]=s.value;compareReady()}
  return box
  }
- pendingPics.forEach((f,i)=>preview(slot((editing?.photos.length||0)+i),f))
+ pendingPics.forEach((f,i)=>{
+ let j=(editing?.photos.length||0)+i,box=slot(j)
+ preview(box,f)
+ btn(box,'Entfernen',()=>{pendingPics.splice(i,1);roles.splice(j,1);pics()},'remove')
+ })
+ compareReady()
 }
 $('singleFiles').onchange=$('singleCam').onchange=e=>{pendingPics.push(...e.target.files);e.target.value='';pics()}
 function edit(x){
