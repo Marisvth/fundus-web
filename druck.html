@@ -149,7 +149,7 @@ header{gap:8px}nav a{padding:8px 4px}#dock{position:fixed;bottom:0;left:0;right:
  </style></head><body>
 <header><div class="logo"><i data-icon="box"></i>Fundus</div><nav id="nav"></nav><div class="row"><button id="reload" aria-label="Bestand neu laden" hidden data-icon="refresh"></button><button id="logout" hidden>Abmelden</button></div></header>
 <p id="msg" role="status"></p>
-<section class="panel" id="login" hidden><div class="art" aria-hidden="true"><i data-icon="auto"></i><i data-icon="mode"></i><i data-icon="box"></i></div><h1>Fundus 3D-Drucke</h1><p>Dein Lager, deine Werkstatt und deine Verkäufe. Erfasse Artikel am Handy und arbeite am PC weiter.</p><button class="primary" id="google">Mit Google anmelden</button><small>Privater Bestand · Fundus 3.8</small></section>
+<section class="panel" id="login" hidden><div class="art" aria-hidden="true"><i data-icon="auto"></i><i data-icon="mode"></i><i data-icon="box"></i></div><h1>Fundus 3D-Drucke</h1><p>Dein Lager, deine Werkstatt und deine Verkäufe. Erfasse Artikel am Handy und arbeite am PC weiter.</p><button class="primary" id="google">Mit Google anmelden</button><small>Privater Bestand · Fundus 3.8.1</small></section>
 <main id="home" hidden>
 <section id="dashboard"><div id="dock" role="group" aria-label="Bereiche"></div>
 <div class="row spread hero"><div><h1 id="heading"></h1><p class="muted" id="sub"></p></div><div class="row"><button id="new" data-icon="plus">Artikel</button><button class="primary" id="snap" aria-label="Fotos als Artikel erfassen" data-icon="camera">Fotos</button></div></div>
@@ -608,7 +608,21 @@ const lazyPhotos=new IntersectionObserver(entries=>{
 function photo(p,path){
  let img=node(p,'img','')
  img.alt='Artikelbild'
- img.loadPhoto=()=>source(path).then(url=>{if(img.isConnected&&session)img.src=url}).catch(()=>img.alt='Bild nicht geladen')
+ let retried=false
+ function failed(){
+  if(!img.isConnected||!session)return
+  if(!retried&&!demo&&!String(path).startsWith('data:')){
+   retried=true
+   signed.delete(path)
+   img.loadPhoto()
+   return
+  }
+  img.onerror=null
+  img.removeAttribute('src')
+  img.alt='Bild nicht geladen'
+ }
+ img.onerror=failed
+ img.loadPhoto=()=>source(path).then(url=>{if(img.isConnected&&session)img.src=url}).catch(failed)
  if(p.classList.contains('pic'))lazyPhotos.observe(img)
  else img.loadPhoto()
  return img
@@ -751,7 +765,9 @@ async function reload(){
 }
 $('reload').onclick=run(reload)
 async function source(path){
- if(demo)return path
+ // Imported listing covers are embedded in the private item, never sent to Storage.
+ if(demo||/^data:image\/(?:jpeg|avif);base64,[A-Za-z0-9+/]+=*$/.test(path))return path
+ if(typeof path!=='string'||path.includes(':')||path.length>1024)throw Error('Ungültiger Fotopfad.')
  let cached=signed.get(path);if(cached&&cached.until>Date.now())return cached.url
  let url=api('/storage/v1/object/sign/fundus/'+path,'POST',{expiresIn:3600}).then(r=>base+'/storage/v1'+r.signedURL).catch(err=>{signed.delete(path);throw err})
  signed.set(path,{until:Date.now()+3300000,url});return url
@@ -954,7 +970,7 @@ function pics(){
  let p=$('photosView'),d=$('downloads');p.replaceChildren();d.replaceChildren()
  for(let path of editing?.photos||[]){
  let i=d.childElementCount+1;photo(slot(i-1),path)
- btn(d,'Foto '+i+' laden',run(async()=>{let r=await fetch(await source(path));if(!r.ok)throw Error('Foto nicht geladen.');let blob=await r.blob();let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Fundus-'+i+(blob.type.includes('svg')?'.svg':'.jpg');a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}))
+ btn(d,'Foto '+i+' laden',run(async()=>{let r=await fetch(await source(path));if(!r.ok)throw Error('Foto nicht geladen.');let blob=await r.blob();let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Fundus-'+i+(blob.type==='image/avif'?'.avif':blob.type.includes('svg')?'.svg':'.jpg');a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}))
  }
  function slot(i){
  let box=node(p,'div',''),s=node(box,'select','')
