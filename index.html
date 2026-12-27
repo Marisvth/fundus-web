@@ -143,15 +143,18 @@ header{gap:8px}nav a{padding:8px 4px}#dock{position:fixed;bottom:0;left:0;right:
 #exportBox p,#exportBox small{display:block;margin-top:7px}
 #exportBox button,#cut .row button{font-size:13px;padding:10px}
 #cut #outline{background:var(--ink);color:white}
-</style></head><body>
+#calculator{margin-top:12px;align-self:start}#printBox{padding:14px;background:#eef4eb}#printOut{padding:12px;color:white;background:#143d34;border-radius:12px;margin:12px 0;font-size:14px}#printOut .row{padding:5px 0}#printOut .row:nth-last-child(-n+2){color:var(--lime);font-weight:700}
+ @media(max-width:540px){nav a svg{display:none}nav a{font-size:12px;padding:9px 2px}#printBox{padding:10px}#printInputs label{font-size:13px}}
+ @media(max-width:365px){nav a{font-size:11px}}
+ </style></head><body>
 <header><div class="logo"><i data-icon="box"></i>Fundus</div><nav id="nav"></nav><div class="row"><button id="reload" aria-label="Bestand neu laden" hidden data-icon="refresh"></button><button id="logout" hidden>Abmelden</button></div></header>
 <p id="msg" role="status"></p>
-<section class="panel" id="login" hidden><div class="art" aria-hidden="true"><i data-icon="auto"></i><i data-icon="mode"></i><i data-icon="box"></i></div><h1>Fundus</h1><p>Dein Lager, deine Werkstatt und deine Verkäufe. Erfasse Artikel am Handy und arbeite am PC weiter.</p><button class="primary" id="google">Mit Google anmelden</button><small>Privater Bestand · Fundus 3.7</small></section>
+<section class="panel" id="login" hidden><div class="art" aria-hidden="true"><i data-icon="auto"></i><i data-icon="mode"></i><i data-icon="box"></i></div><h1>Fundus</h1><p>Dein Lager, deine Werkstatt und deine Verkäufe. Erfasse Artikel am Handy und arbeite am PC weiter.</p><button class="primary" id="google">Mit Google anmelden</button><small>Privater Bestand · Fundus 3.8</small></section>
 <main id="home" hidden>
 <section id="dashboard"><div id="dock" role="group" aria-label="Bereiche"></div>
 <div class="row spread hero"><div><h1 id="heading"></h1><p class="muted" id="sub"></p></div><div class="row"><button id="new" data-icon="plus">Artikel</button><button class="primary" id="snap" aria-label="Fotos als Artikel erfassen" data-icon="camera">Fotos</button></div></div>
 <div class="stats" id="stats"></div>
-<small id="hint"></small><details id="agenda" hidden></details><div class="tools"><input type="search" id="search" placeholder="Suchen …" aria-label="Suche"><button id="filters" aria-expanded="false" aria-controls="options" data-icon="filter">Filter</button><button id="layout" aria-label="Listenansicht"></button></div>
+<small id="hint"></small><button class="dark" id="calculator" hidden>3D-Druck kalkulieren</button><details id="agenda" hidden></details><div class="tools"><input type="search" id="search" placeholder="Suchen …" aria-label="Suche"><button id="filters" aria-expanded="false" aria-controls="options" data-icon="filter">Filter</button><button id="layout" aria-label="Listenansicht"></button></div>
  <div id="options" hidden><select id="type" aria-label="Kategorie"></select><select id="platform" aria-label="Plattform"></select><select id="sorting" aria-label="Sortierung"><option>Standard</option><option value="name">Name A–Z</option><option value="place">Lagerort</option><option value="high">Preis absteigend</option><option value="low">Preis aufsteigend</option></select></div>
  <div class="row"><small id="scope"></small><button id="clear" hidden>Filter löschen</button></div>
 <div class="strip" id="tabs"></div><div id="report"></div><div id="grid"></div>
@@ -168,7 +171,14 @@ header{gap:8px}nav a{padding:8px 4px}#dock{position:fixed;bottom:0;left:0;right:
 <h3 id="pricing">Preise & Kosten</h3><div class="pair"><label>Angebot (€)<input id="price" type="number" step=".01" min="0" inputmode="decimal"></label><label>Einkauf (€)<input type="number" id="cost" min="0" step=".01" inputmode="decimal"></label>
 <label>Material (€)<input type="number" id="material" min="0" step=".01" inputmode="decimal"></label><p id="balance"></p></div>
 <small>Bisherige Ausgaben stehen im Einkauf. Bei Bedarf aufteilen. Für kostenlose Posten 0 eintragen.</small>
-<section id="work" hidden>
+<details id="printBox" hidden><summary>3D-Druck · Kostenrechner</summary><div>
+ <p>Trage Gewicht inklusive Stützen und Druckzeit aus dem Slicer ein. Nutze die durchschnittliche Leistungsaufnahme. Alle Preise und Kosten unten im Ergebnis beziehen sich auf den Druckauftrag, außer den beiden Stückwerten.</p>
+ <label>Filament / Farbe<input id="spool" maxlength="80" placeholder="z. B. PLA Schwarz"></label>
+ <div id="printInputs" class="pair"></div><small>Verschleiß, Handarbeit, Verpackung und Sonstiges sind optional. Leere Zusatzkosten zählen als 0 €.</small>
+ <div id="printOut" aria-live="polite"></div>
+ <label class="release"><input id="printUse" type="checkbox"> Stückkosten als Materialkosten verwenden</label>
+ <small>Fundus führt einen Artikel als ein Verkaufsstück. Der Einkauf kommt zusätzlich hinzu und wird bei leerem Feld mit 0 € vorbelegt. Ohne Übernahme bleibt die Rechnung separat gespeichert.</small>
+ </div></details><section id="work" hidden>
 <h2>Hosen-Werkstatt</h2>
 <div class="pair">
 <label>Bundumfang (cm)<input id="waist" type="number" step=".1" min="0" inputmode="decimal"></label>
@@ -287,7 +297,7 @@ function node(parent,tag,text){let n=document.createElement(tag);n.textContent=t
 async function jpeg(file){let img=new Image(),url=URL.createObjectURL(file);try{img.src=url;await img.decode();let c=document.createElement('canvas'),s=Math.min(1,1400/Math.max(img.width,img.height));c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);let blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.8));if(!blob||blob.size>2500000)throw Error('Bitte ein kleineres Foto wählen.');return blob}finally{URL.revokeObjectURL(url)}}
 const icons={
  tag:'M3 3h9l10 10-9 9L3 12zM8 8h.1',list:'M3 5h2m4 0h12M3 12h2m4 0h12M3 19h2m4 0h12',filter:'M3 7h6m4 0h8M3 17h10m4 0h4M9 4v6h4V4zM13 14v6h4v-6z',sew:'M5 3l14 18M19 3L5 21M10 10C-1 8 3 1 5 3M14 10c11-2 7-9 5-7',
- box:'M3 7l9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5M12 12v10M7 5l9 5',
+ druck:'M3 16l9 5 9-5M3 12l9 5 9-5M3 8l9 5 9-5-9-5z',box:'M3 7l9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5M12 12v10M7 5l9 5',
  home:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
  auto:'M3 11l3-7h12l3 7v8h-3v-2H6v2H3zM3 11h18M6 14h2m8 0h2',
  mode:'M8 3Q12 10 16 3L22 6l-2 6-3-1v10H7V11l-3 1-2-6z',
@@ -296,7 +306,7 @@ const icons={
  money:'M3 17l6-6 4 4 8-10M14 5h7v7',live:'M3 12l6 6L21 6'}
 function icon(i){return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[i]+'"/></svg>'}
 document.querySelectorAll('[data-icon]').forEach(n=>n.insertAdjacentHTML('afterbegin',icon(n.dataset.icon)))
-const modes={home:'Übersicht',mode:'Klamotten',auto:'Autoteile'},platforms=['Kleinanzeigen','Vinted','eBay'],kinds=['Kleidung','Hose','Custom-Hose','Autoteil']
+const modes={home:'Übersicht',mode:'Klamotten',auto:'Autoteile',druck:'3D-Drucke'},platforms=['Kleinanzeigen','Vinted','eBay'],kinds=['Kleidung','Hose','Custom-Hose','Autoteil','3D-Druck']
 const mode=demo&&Object.hasOwn(modes,location.hash.slice(1))?location.hash.slice(1):'home'
 document.body.dataset.mode=mode
 for(let [key,name] of Object.entries(modes)){
@@ -482,7 +492,7 @@ function unpack(x){
 function valid(s){try{let u=new URL(s);return u.protocol==='https:'&&!u.username&&!u.password}catch{return false}}
 function btn(p,t,f,cls=''){let b=node(p,'button',t);b.type='button';b.onclick=f;b.className=cls;return b}
 function options(el,arr,first){el.replaceChildren();if(first)el.add(new Option(first,''));for(let s of arr)el.add(new Option(s,s))}
-const allowed=kinds.filter(k=>mode==='home'||(k==='Autoteil')===(mode==='auto'))
+const allowed=kinds.filter(k=>mode==='home'||(mode==='auto'?k==='Autoteil':mode==='druck'?k==='3D-Druck':!['Autoteil','3D-Druck'].includes(k)))
 for(let id of ['kind','batchType'])options($(id),allowed)
 options($('type'),allowed,'Alle Kategorien');$('type').hidden=allowed.length===1
 $('heading').textContent=mode==='home'?'Mein Bestand':modes[mode]
@@ -497,7 +507,7 @@ function issues(x){
  return out
 }
 let area='Bestand',compact=false,task=''
-const sections={Bestand:['box','Bestand'],...(mode==='auto'?{}:{Werkstatt:['sew','Werkstatt']}),Inserate:['tag','Inseriert'],Finanzen:['money','Verkäufe']}
+const sections={Bestand:['box','Bestand'],...(['auto','druck'].includes(mode)?{}:{Werkstatt:['sew','Werkstatt']}),Inserate:['tag','Inseriert'],Finanzen:['money','Verkäufe']}
 function go(key,target=sections[key][1]){
  if(key==='Werkstatt'&&$('type').value&&!pants({kind:$('type').value}))$('type').value=''
  task='';area=key;tab=target;render();scrollTo(0,0)
@@ -605,19 +615,20 @@ function photo(p,path){
 }
 
 function render(){
+ $('calculator').hidden=!(mode==='druck'||(mode==='home'&&area==='Finanzen'))
  window.denim?.sync()
  $('new').lastChild.textContent=area==='Werkstatt'?'Hose':'Artikel'
  let base=items.filter(x=>allowed.includes(x.kind)),old=$('platform').value
  options($('platform'),[...new Set([...platforms,...base.flatMap(x=>x.links.map(l=>l.name))])],'Alle Plattformen')
  $('platform').value=old;if($('platform').selectedIndex<0)$('platform').value=''
- let data=base.filter(x=>(!$('type').value||x.kind===$('type').value)&&(!$('platform').value||x.links.some(l=>l.name===$('platform').value))&&[x.title,x.detail,x.note,x.kind,x.place,x.work?.textile].join(' ').toLowerCase().includes($('search').value.toLowerCase()))
+ let data=base.filter(x=>(!$('type').value||x.kind===$('type').value)&&(!$('platform').value||x.links.some(l=>l.name===$('platform').value))&&[x.title,x.detail,x.note,x.kind,x.place,x.work?.textile,x.meta?.printing?.spool].join(' ').toLowerCase().includes($('search').value.toLowerCase()))
  let stock=data.filter(x=>!sold(x)),sales=data.filter(sold).sort((a,b)=>(b.sold||'').localeCompare(a.sold||'')),live=stock.filter(listed)
  let due=data.flatMap(issues);agenda(stock,due,sales)
  const sum=(rows,fn)=>rows.reduce((n,x)=>n+Math.round(100*fn(x)),0)/100
  const rev=sum(sales,x=>Number(x.received||0)),cost=sum(sales,expense),capital=sum(stock,expense)
  const known=sales.filter(complete),profit=sum(known,x=>x.received-expense(x))
  const pending=stock.filter(openWork),ready=stock.filter(x=>pants(x)&&x.work?.ready)
- let groups={'Bestand':stock,...(mode==='auto'?{}:{'Werkstatt':pending,'Fertige Hosen':ready}),'Nicht inseriert':stock.filter(x=>!listed(x)),'Inseriert':live,'Verkauft':sales}
+ let groups={'Bestand':stock,...(['auto','druck'].includes(mode)?{}:{'Werkstatt':pending,'Fertige Hosen':ready}),'Nicht inseriert':stock.filter(x=>!listed(x)),'Inseriert':live,'Verkauft':sales}
  const missing=stock.filter(x=>x.cost==null||x.material==null)
  groups['Kosten offen']=missing
  groups['Angaben fehlen']=sales.filter(x=>!complete(x))
@@ -636,7 +647,7 @@ function render(){
  $('stats').replaceChildren()
  const amount=money(known.length||!sales.length?profit:null)
  const cards={
- Bestand:[['Bestand',stock.length,'Bestand'],['Inseriert',live.length,'Inserate'],...(mode==='auto'?[['Verkauft',sales.length,'Finanzen','Verkauft']]:[['Offene Hosen',pending.length,'Werkstatt']]),['Kapital¹',money(capital),'Finanzen','Kapital']],
+ Bestand:[['Bestand',stock.length,'Bestand'],['Inseriert',live.length,'Inserate'],...(['auto','druck'].includes(mode)?[['Verkauft',sales.length,'Finanzen','Verkauft']]:[['Offene Hosen',pending.length,'Werkstatt']]),['Kapital¹',money(capital),'Finanzen','Kapital']],
  Werkstatt:[['Offen',pending.length,'Werkstatt'],['Fertig',ready.length,'Werkstatt','Fertige Hosen'],['Ohne Plan',pending.filter(x=>!x.work?.steps?.some(Boolean)).length,'Werkstatt','Ohne Plan'],['Stoff',sum(pending,x=>x.work?.fabric||0).toLocaleString('de-DE')+' m','Werkstatt']],
  Inserate:[['Aktiv',live.length,'Inserate'],['Ohne Inserat',stock.length-live.length,'Inserate','Nicht inseriert'],['Prüfen',due.length,'Inserate','Fristen'],['Verkauft',sales.length,'Finanzen','Verkauft']],
  Finanzen:[['Einnahmen',money(rev),'Finanzen'],['Ausgaben',money(cost),'Finanzen'],['Gewinn',amount,'Finanzen'],['Gebunden',money(capital),'Finanzen','Kapital']]
@@ -660,7 +671,11 @@ function render(){
  if(area==='Inserate'){
  let row=node(report,'div','');row.className='row channels'
  const sellers=new Set(items.flatMap(x=>x.links.filter(l=>l.name==='Kleinanzeigen'&&/^[0-9]{1,15}$/.test(l.seller)).map(l=>l.seller)))
- if(!cur||cur==='Kleinanzeigen')for(let seller of sellers)link(row,'Verkäuferprofil','https://www.kleinanzeigen.de/s-bestandsliste.html?userId='+seller)
+ if(!cur||cur==='Vinted'){
+ const profiles=new Set(items.flatMap(x=>x.links.filter(l=>l.name==='Vinted'&&/^[0-9]+-[a-zA-Z0-9_.-]+$/.test(l.seller)).map(l=>l.seller)))
+ for(let seller of profiles)link(row,'Vinted-Profil','https://www.vinted.de/member/'+seller)
+ }
+ if(!cur||cur==='Kleinanzeigen')for(let seller of sellers)link(row,'Kleinanzeigen-Profil','https://www.kleinanzeigen.de/s-bestandsliste.html?userId='+seller)
  for(let name of ['',...platforms]){
  let b=btn(row,name||'Alle',()=>{$('platform').value=name;render()},cur===name?'on':'')
  b.setAttribute('aria-pressed',String(cur===name))
@@ -698,7 +713,7 @@ function render(){
  }
  for(let x of [...groups[tab]].sort(compare)){
  let a=node(grid,'article',''),b=btn(a,'',()=>edit(x)),pic=node(b,'div','');pic.className='pic'
- if(x.photos.length)photo(pic,x.photos[x.roles?.indexOf('Nachher')]||x.photos[0]);else pic.innerHTML=icon(x.kind==='Autoteil'?'auto':'mode')
+ if(x.photos.length)photo(pic,x.photos[x.roles?.indexOf('Nachher')]||x.photos[0]);else pic.innerHTML=icon(x.kind==='Autoteil'?'auto':x.kind==='3D-Druck'?'druck':'mode')
  node(b,'span',label(x)).className='tag '+(sold(x)?'sold':listed(x)?'live':'')
  let info=node(b,'div','');info.className='info';node(info,'small',[x.kind,x.detail].filter(Boolean).join(' · '));node(info,'h3',x.title);node(info,'strong',sold(x)?money(x.received):x.price==null?'Preis offen':money(x.price))
  if(x.place)node(info,'small',x.place)
@@ -755,9 +770,9 @@ async function save(x,files,old){
  try{localStorage.setItem('fundus3',JSON.stringify(next))}catch{throw Error('Lokaler Demospeicher voll. Bitte weniger Bilder auswählen.')}
  items=next;return
  }
- let {links,kind,cost,sold,received,place,material,work,roles,...body}=x
+ let {links,kind,cost,sold,received,place,material,work,roles,printing,...body}=x
  body.category=kind==='Hose'?'Kleidung':kind
- body.note+=marker+JSON.stringify({links,place,material,work,roles,pants:kind==='Hose',cost,sold,received})
+ body.note+=marker+JSON.stringify({links,place,material,work,roles,printing,pants:kind==='Hose',cost,sold,received})
  if(old)body.revision=old.revision+1
  let result=await api('/rest/v1/fundus_items'+(old?'?id=eq.'+old.id+'&revision=eq.'+old.revision:''),old?'PATCH':'POST',body)
  if(!result.length)throw Error('Artikel geändert. Bitte neu laden.')
@@ -768,6 +783,7 @@ function page(id){
  $('msg').textContent='';$('reload').hidden=id!=='dashboard';scrollTo(0,0)
 }
 function back(){
+ $('printOut').replaceChildren()
  if(window.denim)window.denim.batch=false
  $('pairView').close();clearPair();$('pattern').replaceChildren()
  editing=null;roles=[];pendingPics=[];batch=[];$('editor').reset();$('queue').replaceChildren();$('photosView').replaceChildren();page('dashboard');render();scrollTo(0,previousY)}
@@ -839,7 +855,7 @@ function market(name,old){
  if(!state.selectedIndex&&!url.value&&!end.value&&!posted?.value)return null
  let key=name||platformName(custom.value)
  if(!key||state.selectedIndex<=0||url.value&&!valid(url.value))throw Error('Bitte Plattform, Status und ggf. gültigen https-Link prüfen.')
- return {...(ka&&old?.url===url.value?{seller:old.seller,adId:old.adId,vb:old.vb}:{}),name:key,state:state.value,url:url.value,end:dueDate(),...(ka?{posted:posted.value,estimated:!!posted.value&&!end.value}:{}),date:!f.checked&&old?.state===state.value&&old.url===url.value?old.date:Date.now()}
+ return {...((ka||name==='Vinted')&&old?.url===url.value?{seller:old.seller,adId:old.adId,vb:old.vb}:{}),name:key,state:state.value,url:url.value,end:dueDate(),...(ka?{posted:posted.value,estimated:!!posted.value&&!end.value}:{}),date:!f.checked&&old?.state===state.value&&old.url===url.value?old.date:Date.now()}
  }
  state.onchange=()=>{
  const states=[...$('markets').querySelectorAll('select')].map(s=>s.value)
@@ -851,13 +867,75 @@ function market(name,old){
 $('more').onclick=()=>market('')
 function draft(x){return [x.title===blank?'':x.title,x.detail&&!x.note?.includes(x.detail)?x.detail:'',x.note,x.price!=null?money(x.price):''].filter(Boolean).join('\n\n')}
 async function copy(t){if(!t)return alert('Bitte erst Angaben ergänzen.');try{await navigator.clipboard.writeText(t);$('msg').textContent='Kopiert';setTimeout(()=>{if($('msg').textContent==='Kopiert')$('msg').textContent=''},1800)}catch{prompt('Zum Kopieren markieren',t)}}
-function values(){return {title:$('title').value.trim()||blank,kind:$('kind').value,detail:$('detail').value.trim(),note:$('note').value.trim(),price:num('price'),cost:num('cost'),place:$('place').value.trim(),material:num('material'),work:pants({kind:$('kind').value})?readWork():editing?.work,roles:[...roles],stage:$('stage').value}}
+function values(){return {title:$('title').value.trim()||blank,kind:$('kind').value,detail:$('detail').value.trim(),note:$('note').value.trim(),price:num('price'),cost:num('cost'),place:$('place').value.trim(),material:num('material'),printing:$('kind').value==='3D-Druck'?readPrint():editing?.meta?.printing,work:pants({kind:$('kind').value})?readWork():editing?.work,roles:[...roles],stage:$('stage').value}}
 function description(x){
- return ['Ich verkaufe '+(x.title===blank?'diesen Artikel': '„'+x.title+'“')+'.',x.detail?(x.kind==='Autoteil'?'Teilenummer / Fahrzeug: ':'Größe / Maße: ')+x.detail:'',x.note,'Bei Fragen melde dich gerne.'].filter(Boolean).join('\n\n')
+ return ['Ich verkaufe '+(x.title===blank?'diesen Artikel': '„'+x.title+'“')+'.',x.detail?(x.kind==='3D-Druck'?'Modell / Maße: ':x.kind==='Autoteil'?'Teilenummer / Fahrzeug: ':'Größe / Maße: ')+x.detail:'',x.note,'Bei Fragen melde dich gerne.'].filter(Boolean).join('\n\n')
 }
 $('generate').onclick=()=>{let x=values();if(!x.note.startsWith('Ich verkaufe '))$('note').value=description(x);update()}
-function update(){
- let x=values();workshop(x);$('detailLabel').textContent=x.kind==='Autoteil'?'Teilenummer / Fahrzeug':'Größe und Maße'
+function setupPrint(){
+ for(let [key,title,step,min] of [
+ ['grams','Filament gesamt (g)',.01,0],['kilo','Preis pro kg (€)',.01,0],
+ ['hours','Druckstunden',1,0],['minutes','Minuten',1,0],
+ ['watt','Ø Leistung (W)',.1,0],['tariff','Strom (€/kWh)',.0001,0],
+ ['count','Gute Teile pro Druck',1,1],['wear','Verschleiß (€/h)',.01,0],
+ ['labor','Handarbeit gesamt (min)',1,0],['rate','Eigener Lohn (€/h)',.01,0],
+ ['pack','Verpackung je Stück (€)',.01,0],['misc','Sonstiges je Stück (€)',.01,0]]){
+ let label=node($('printInputs'),'label',title),el=node(label,'input','')
+ el.type='number';el.id='p_'+key;el.step=step;el.min=min;el.inputMode=step===1?'numeric':'decimal'
+ if(key==='minutes')el.max=59
+ if(min===0)el.placeholder='0'
+ }
+}
+setupPrint()
+function loadPrint(obj={}){
+ for(let el of $('printInputs').querySelectorAll('input'))el.value=obj?.[el.id.slice(2)]??(el.id==='p_count'?1:'')
+ $('printUse').checked=!!obj?.use
+ $('spool').value=obj?.spool||''
+ $('printBox').open=$('kind').value==='3D-Druck'
+}
+function readPrint(){
+ let obj={use:$('printUse').checked,spool:$('spool').value.trim()}
+ for(let el of $('printInputs').querySelectorAll('input'))obj[el.id.slice(2)]=num(el.id)
+ return obj
+}
+function computePrint(){
+ let show=$('kind').value==='3D-Druck',box=$('printBox'),out=$('printOut')
+ box.hidden=!show
+ for(let el of box.querySelectorAll('input'))el.disabled=!show
+ let use=show&&$('printUse').checked
+ $('material').readOnly=use
+ out.replaceChildren()
+ if(!show)return
+ let {grams,kilo,hours,minutes,watt,tariff,count,wear,labor,rate,pack,misc}=readPrint()
+ let t=(hours||0)+(minutes||0)/60
+ let missing=!count||grams==null||kilo==null||!t||watt==null||tariff==null||labor>0&&rate==null
+ if(missing||[...$('printInputs').querySelectorAll('input')].some(el=>!el.validity.valid)){
+ node(out,'p','Für die Rechnung Filamentmenge, Kilopreis, Druckzeit, Leistung, Strompreis und Stückzahl eintragen. Bei Handarbeit auch den Lohn angeben.')
+ if(use)$('material').value=''
+ return
+ }
+ let fil=grams*kilo/1000,power=t*watt*tariff/1000,work=(labor||0)*(rate||0)/60,machine=t*(wear||0)
+ let total=fil+power+work+machine+count*((pack||0)+(misc||0))
+ let unit=Math.round((total/count+Number.EPSILON)*100)/100
+ if(!Number.isFinite(total)||!Number.isFinite(unit)){node(out,'p','Bitte Eingaben prüfen.');if(use)$('material').value='';return}
+ if(use){$('material').value=unit;if(num('cost')===null)$('cost').value=0}
+ let price=$('stage').value==='Verkauft'?num('received'):num('price')
+ let balance=price==null?null:price-unit-(num('cost')||0)
+ for(let [title,n] of [['Filament',fil],['Strom',power],['Verschleiß',machine],['Handarbeit',work],['Verpackung & Sonstiges',count*((pack||0)+(misc||0))],['Gesamtauftrag',total],['Kosten pro Stück',unit],['Gewinn pro Stück inkl. Einkauf',balance]]){
+ let r=node(out,'div','');r.className='row spread';node(r,'span',title);node(r,'b',money(n))
+ }
+}
+$('printUse').onchange=()=>{
+ if($('printUse').checked){
+ if(num('material')!=null&&!confirm('Bisherige Materialkosten durch die berechneten Stückkosten ersetzen?')){$('printUse').checked=false;update();return}
+ }else{$('material').value=editing?.material??''}
+ update()
+}
+$('calculator').onclick=()=>{edit(null);$('kind').value='3D-Druck';update();$('printBox').open=true;jump('pricing')}
+
+function update(e){
+ if(e?.target?.id==='printUse')return;computePrint()
+ let x=values();workshop(x);$('detailLabel').textContent=x.kind==='3D-Druck'?'Modell / Maße':x.kind==='Autoteil'?'Teilenummer / Fahrzeug':'Größe und Maße'
  for(let sel of $('steps').querySelectorAll('select'))sel.dataset.step=sel.selectedIndex
  for(let el of $('cut').querySelectorAll('input'))el.disabled=!pants(x)
  $('sale').hidden=!sold(x);$('sold').required=sold(x);$('sold').max=day()
@@ -897,7 +975,7 @@ function edit(x){
  for(let k of ['title','note','price','cost','material','place','detail','sold','received'])$(k).value=x?.[k]??''
  if($('title').value===blank)$('title').value=''
  $('kind').value=x?.kind||(area==='Werkstatt'?'Custom-Hose':$('type').value||allowed[0]);$('stage').value=x?.stage||'Entwurf'
- setupWork(x?.work);$('markets').replaceChildren();$('listing').open=mode!=='auto'
+ loadPrint(x?.meta?.printing);setupWork(x?.work);$('markets').replaceChildren();$('listing').open=mode!=='auto'
  for(let n of ['Vinted','Kleinanzeigen','eBay'])market(n,x?.links.find(l=>l.name===n))
  for(let l of x?.links||[])if(!platforms.includes(l.name))market('',l)
  pics();update()
@@ -907,7 +985,9 @@ for(let [n,f] of [['Alles',draft],['Titel',x=>x.title===blank?'':x.title],['Besc
 link($('copies'),'Kleinanzeigen öffnen','https://www.kleinanzeigen.de/p-anzeige-aufgeben.html')
 link($('copies'),'Vinted öffnen','https://www.vinted.de/items/new')
 $('editor').onsubmit=run(async()=>{
+ computePrint()
  let x=values()
+ if(x.kind==='3D-Druck'&&x.printing.use&&x.material==null)throw Error('Kalkulation vervollständigen oder Übernahme ausschalten.')
  if(pants(x)&&x.work.ready&&x.work.steps.includes(1))throw Error('Bitte offene Schritte erledigen oder auslassen, bevor du die Hose freigibst.')
  if(x.title===blank&&!pendingPics.length&&!editing?.photos.length)throw Error('Bitte Foto oder Namen hinzufügen.')
  x.links=[...$('markets').children].map(f=>f.read()).filter(Boolean)
@@ -944,7 +1024,7 @@ async function start(){
  let verifier
  try{verifier=sessionStorage.getItem('fundus.pkce');sessionStorage.removeItem('fundus.pkce')}catch{}
  if(verifier){
- try{const result=await api('/auth/v1/token?grant_type=pkce','POST',{auth_code:code,code_verifier:verifier});await saveSession(result);let target=sessionStorage.getItem('fundus.entry');if(['auto','mode'].includes(target)&&target!==mode){location.replace('./'+target+'.html');return}return enter()}catch{}
+ try{const result=await api('/auth/v1/token?grant_type=pkce','POST',{auth_code:code,code_verifier:verifier});await saveSession(result);let target=sessionStorage.getItem('fundus.entry');if(['auto','mode','druck'].includes(target)&&target!==mode){location.replace('./'+target+'.html');return}return enter()}catch{}
  }
  }
  let previous=stored(),signedOut=false
