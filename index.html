@@ -146,7 +146,7 @@ header{gap:8px}nav a{padding:8px 4px}#dock{position:fixed;bottom:0;left:0;right:
 </style></head><body>
 <header><div class="logo"><i data-icon="box"></i>Fundus</div><nav id="nav"></nav><div class="row"><button id="reload" aria-label="Bestand neu laden" hidden data-icon="refresh"></button><button id="logout" hidden>Abmelden</button></div></header>
 <p id="msg" role="status"></p>
-<section class="panel" id="login" hidden><div class="art" aria-hidden="true"><i data-icon="auto"></i><i data-icon="mode"></i><i data-icon="box"></i></div><h1>Fundus</h1><p>Dein Lager, deine Werkstatt und deine Verkäufe. Erfasse Artikel am Handy und arbeite am PC weiter.</p><button class="primary" id="google">Mit Google anmelden</button><small>Privater Bestand · Fundus 3.5</small></section>
+<section class="panel" id="login" hidden><div class="art" aria-hidden="true"><i data-icon="auto"></i><i data-icon="mode"></i><i data-icon="box"></i></div><h1>Fundus</h1><p>Dein Lager, deine Werkstatt und deine Verkäufe. Erfasse Artikel am Handy und arbeite am PC weiter.</p><button class="primary" id="google">Mit Google anmelden</button><small>Privater Bestand · Fundus 3.6</small></section>
 <main id="home" hidden>
 <section id="dashboard"><div id="dock" role="group" aria-label="Bereiche"></div>
 <div class="row spread hero"><div><h1 id="heading"></h1><p class="muted" id="sub"></p></div><div class="row"><button id="new" data-icon="plus">Artikel</button><button class="primary" id="snap" aria-label="Fotos als Artikel erfassen" data-icon="camera">Fotos</button></div></div>
@@ -201,7 +201,7 @@ header{gap:8px}nav a{padding:8px 4px}#dock{position:fixed;bottom:0;left:0;right:
 </section>
 <div id="suggest"></div><label id="selling">Verkaufsstatus<select id="stage"><option value="Entwurf">Nicht inseriert</option><option value="Online">Inseriert</option><option>Reserviert</option><option>Verkauft</option></select></label>
 <div class="pair" id="sale"><label>Verkaufsdatum<input id="sold" type="date"></label><label>Erhalten (€)<input id="received" type="number" min="0" step=".01" inputmode="decimal"></label></div></div>
-<details id="listing"><summary>Vinted und weitere Plattformen</summary><div><small>Manueller Stand. Trage das tatsächliche Ablaufdatum ein. Drei Tage vorher erscheint die Anzeige unter „Prüfen“.</small><div id="markets"></div><button id="more" type="button">＋ Plattform</button></div></details>
+<details id="listing"><summary>Vinted und weitere Plattformen</summary><div><small>Manueller Stand. Trage das tatsächliche Ablaufdatum ein. Vorlauf unter „Prüfen“ bei Kleinanzeigen 8 Tage, sonst 3 Tage.</small><div id="markets"></div><button id="more" type="button">＋ Plattform</button></div></details>
 <details open><summary>Anzeige vorbereiten</summary><div><p id="copyText"></p><div class="row" id="copies"></div><div id="downloads" class="row"></div><p class="muted">Text und Fotos übernehmen, dann auf der Plattform veröffentlichen.</p></div></details>
 <div class="row spread sticky"><button type="button" class="close">Abbrechen</button><button class="primary">Artikel speichern</button></div></form></main>
 <dialog id="pairView" aria-label="Fotovergleich"><div class="row spread"><h3>Fotovergleich</h3><button id="pairClose">Schließen</button></div><div class="pair"><div id="Vorher"></div><div id="Nachher"></div></div></dialog><dialog id="zoom"><button type="button" id="closeZoom">Schließen</button> Zum Zoomen antippen<div><img alt="Foto in Großansicht" id="big"></div></dialog><script>
@@ -327,7 +327,7 @@ function agenda(stock,due,sales){
  if(root.hidden)return
  let entries=new Map()
  function add(x,why,id){if(!entries.has(x.id))entries.set(x.id,{x,why,id})}
- for(let {x,l,why} of due)if(sold(x)||l.end&&l.end<=day(3))add(x,why+' · '+l.name,'listing')
+ for(let {x,l,why} of due)if(sold(x)||l.end&&l.end<=day(l.name==='Kleinanzeigen'?8:3))add(x,why+' · '+l.name,'listing')
  for(let x of stock)if(pants(x)&&x.work?.ready&&!online(x))add(x,'Verkaufsfertig · Inserat vorbereiten','listing')
  for(let {x,l,why} of due)add(x,why+' · '+l.name,'listing')
  for(let x of stock)if(openWork(x)){
@@ -490,7 +490,7 @@ function link(p,t,url){let a=node(p,'a',t+' ↗');a.href=url;a.target='_blank';a
 function issues(x){
  let out=[]
  for(let l of scoped(x).filter(active)){
- let why=sold(x)||x.links.some(y=>y.state==='Verkauft')?'Verkauf prüfen · Anzeige beenden':l.end&&l.end<day()?'Frist vorbei · neu einstellen?':l.end&&l.end<=day(3)?'Bald verlängern':!l.date||Date.now()-l.date>=604800000?'Online-Status prüfen':''
+ let why=sold(x)||x.links.some(y=>y.state==='Verkauft')?'Verkauf prüfen · Anzeige beenden':l.end&&l.end<day()?'Frist vorbei · Status prüfen':l.name==='Kleinanzeigen'&&!l.end?'Datum ergänzen':l.end&&l.end<=day(l.name==='Kleinanzeigen'?8:3)?'Bald verlängern':!l.date||Date.now()-l.date>=604800000?'Online-Status prüfen':''
  if(why)out.push({x,l,why})
  }
  if(!$("platform").value&&!sold(x)&&online(x)&&!x.links.some(active))out.push({x,l:{name:'Plattform fehlt'},why:'Anzeige zuordnen'})
@@ -674,7 +674,7 @@ function render(){
  for(let x of sales){let r=node(p,'div','');r.className='row spread line';btn(r,x.title,()=>edit(x));node(r,'span',date(x.sold)+' · Erlös '+money(x.received)+' · Kosten '+money(expense(x))+' · Gewinn '+money(complete(x)?x.received-expense(x):null))}
  }else if(tab==='Fristen'){
  let p=panel('Anzeigen prüfen'),rows=data.flatMap(x=>scoped(x).filter(active).map(l=>({x,l,why:due.find(y=>y.l===l)?.why}))).concat(due.filter(y=>!y.l.state))
- node(p,'small','Manuelle Angaben · Drei Tage Vorlauf · Status alle sieben Tage prüfen')
+ node(p,'small','Manuelle Angaben · Kleinanzeigen 8 Tage Vorlauf, sonst 3 Tage · Status alle sieben Tage prüfen')
  if(!rows.length)node(p,'p','Keine aktiven Anzeigen erfasst.')
  for(let {x,l,why} of rows.sort((a,b)=>Number(!!b.why)-Number(!!a.why)||(a.l.end||'z').localeCompare(b.l.end||'z'))){
  let r=node(p,'div','');r.className='row line';btn(r,x.title,()=>{edit(x);$('listing').open=true;$('listing').scrollIntoView()})
@@ -683,7 +683,7 @@ function render(){
  edit(x);let field=$('markets').querySelector('select')
  field.value=x.stage==='Reserviert'?'Reserviert':'Online';field.onchange()
  $('listing').open=true;$('listing').scrollIntoView()
- });else if(l.state)node(r,'span','Ablauf '+date(l.end));if(why)node(r,'small',why).className='urgent'
+ });else if(l.state)node(r,'span',(l.posted?'Online seit '+date(l.posted)+' · ':'')+(l.estimated?'Geschätzter Ablauf ':'Ablauf ')+date(l.end));if(why)node(r,'small',why).className='urgent'
  }
  }else{
  if(area==='Werkstatt'){
@@ -815,13 +815,28 @@ function market(name,old){
  let custom=name?null:field('Plattformname');if(custom)custom.value=old?.name||''
  let state=field('Status','select');options(state,['Nicht inseriert','Entwurf','Online','Reserviert','Verkauft','Beendet']);state.value=old?.state||'Nicht inseriert'
  let url=field('Anzeigenlink','url');url.value=old?.url||'';url.placeholder='https://…'
- let end=field('Läuft ab am','date');end.value=old?.end||''
+ const ka=name==='Kleinanzeigen'
+ let posted=ka?field('Eingestellt am','date'):null
+ if(ka){posted.max=day();posted.value=old?.posted||''}
+ let end=field(ka?'Bestätigter Ablauf (optional)':'Läuft ab am','date');end.value=ka&&old?.estimated?'':old?.end||''
+ function dueDate(){
+ if(end.value||!posted?.value)return end.value
+ let d=new Date(posted.value+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+60);return d.toISOString().slice(0,10)
+ }
+ if(ka){
+ let hint=node(f,'small','')
+ function refreshDeadline(){
+ end.min=posted.value
+ hint.textContent=(end.value?'Bestätigter Ablauf '+date(end.value):posted.value?'Geschätzter Ablauf '+date(dueDate())+' (60 Tage)':'Ohne bestätigten Ablauf rechnen wir ab dem Einstelldatum mit 60 Tagen.')+' Nach Verlängerung den neuen Ablauf eintragen.'
+ }
+ posted.oninput=end.oninput=refreshDeadline;refreshDeadline()
+ }
  let check=btn(f,old?.date?'Stand '+new Date(old.date).toLocaleDateString('de-DE')+' · Heute geprüft':'Heute geprüft',()=>{f.checked=true;check.textContent='✓ Heute geprüft'})
  f.read=()=>{
- if(!state.selectedIndex&&!url.value&&!end.value)return null
+ if(!state.selectedIndex&&!url.value&&!end.value&&!posted?.value)return null
  let key=name||platformName(custom.value)
  if(!key||state.selectedIndex<=0||url.value&&!valid(url.value))throw Error('Bitte Plattform, Status und ggf. gültigen https-Link prüfen.')
- return {name:key,state:state.value,url:url.value,end:end.value,date:!f.checked&&old?.state===state.value&&old.url===url.value?old.date:Date.now()}
+ return {name:key,state:state.value,url:url.value,end:dueDate(),...(ka?{posted:posted.value,estimated:!!posted.value&&!end.value}:{}),date:!f.checked&&old?.state===state.value&&old.url===url.value?old.date:Date.now()}
  }
  state.onchange=()=>{
  const states=[...$('markets').querySelectorAll('select')].map(s=>s.value)
