@@ -1,5 +1,5 @@
 ;(()=>{
-if(mode==='auto')return
+if(['auto','druck'].includes(mode))return
 const launch=document.createElement('section')
 launch.id='denimLaunch'
 $('hint').after(launch)
@@ -21,7 +21,7 @@ ui.innerHTML=`
 <div id="paperDoll"></div>
 <div>
 <label>Design<select id="theme35"></select></label>
-<label>Mehrweite<select id="wedge35"><option value="2">Innen und außen · 4 Keile</option><option value="1">Nur außen · 2 Keile</option><option value="0">Nur Motiv · keine Keile</option></select></label>
+<label>Mehrweite<select id="wedge35"><option value="2">Innen und außen · 4 Keile</option><option value="1">Nur außen · 2 Keile</option><option value="3">Nur innen · 2 Keile</option><option value="0">Nur Motiv · keine Keile</option></select></label>
 <label>Motiv auf der Vorderseite<select id="side35"><option value="1">Im Bild rechts</option><option value="0">Im Bild links</option><option value="2">Beidseitig</option></select></label>
 <label>Position<select id="level35"><option value="0">Oberschenkel</option><option value="1">Knie</option><option value="2">Über dem Saum</option></select></label>
 <div id="sketch35" hidden><p>Tippe die Eckpunkte deiner eigenen Aufnähform der Reihe nach an. Die letzte Kante schließt automatisch.</p><svg viewBox="0 0 200 200" id="pad35" aria-label="Eigene Kontur zeichnen"></svg><div class="row"><button id="undo35">Zurück</button><button id="erase35">Neu zeichnen</button></div></div>
@@ -105,8 +105,8 @@ function art(root,d){
  let flip=side?'translate(300 0) scale(-1 1)':''
  shapes+='<g transform="'+flip+'">'
  if(d.wedges){
- shapes+='<path d="M75 132 L55 391 H83 Z" fill="'+b+'"/><path d="M75 132 L83 391" stroke-dasharray="3 2" stroke="#f4d197" fill="none"/>'
- if(d.wedges===2)shapes+='<path d="M149 158 L128 391 H142 Z" fill="'+b+'"/>'
+ if(d.wedges!==3)shapes+='<path d="M75 132 L55 391 H83 Z" fill="'+b+'"/><path d="M75 132 L83 391" stroke-dasharray="3 2" stroke="#f4d197" fill="none"/>'
+ if(d.wedges===2||d.wedges===3)shapes+='<path d="M149 158 L128 391 H142 Z" fill="'+b+'"/>'
  }
  shapes+='<path d="M88 43 Q111 48 150 48 M81 85 Q120 84 120 46 M59 382 H143 M61 386 H143 M104 30 L102 52 H109 L111 30" stroke="#e1be87" stroke-width="1.2" fill="none"/><circle cx="87" cy="82" r="2" fill="#c5986a"/>'
  shapes+='</g>'
@@ -154,7 +154,7 @@ async function inspect(x){
  return result
 }
 function proposal(x,y,a,b,theme){
- return {main:ident(x),donor:ident(y),a,b,theme,wedges:2,side:[3,4,5].includes(theme)?2:1,level:theme%3,points:[],note:'',fields:{}}
+ return {main:ident(x),donor:ident(y),a,b,theme,wedges:1,side:[3,4,5].includes(theme)?2:1,level:theme%3,points:[],note:'',fields:{}}
 }
 function thumbnail(el,x,role){
  let fig=node(el,'figure','')
@@ -168,9 +168,9 @@ function card(d,saved=false){
  art(node(el,'div',''),d)
  node(el,'h3',motifs[d.theme][0])
  node(el,'small',saved?d.note||'Gespeicherte Idee':(contrast(d.a,d.b)>85?'Kontrast':'Ton in Ton')+' · Farbskizze')
- thumbnail(el,x,'Haupthose');thumbnail(el,y,'Stoffhose')
+ node(el,'p',d.wedges===3?'Innen an beiden Beinen':d.wedges===1?'Außen an beiden Beinen':d.wedges===2?'Innen und außen':'Nur Motiv');thumbnail(el,x,'Basishose');thumbnail(el,y,'Einsatzhose')
  let row=node(el,'div','');row.className='row'
- btn(row,'Anpassen',()=>design(d),'primary')
+ btn(row,'Paar auswählen',()=>design(d),'primary')
  btn(row,'Schnitt',()=>{design(d);accept()})
  }else node(el,'small','Eine Hose oder ein Foto fehlt.')
  if(saved)btn(el,'Aus Merkliste entfernen',()=>{if(confirm('Diesen Entwurf aus der Merkliste entfernen?'))write(d,true)})
@@ -211,7 +211,7 @@ async function suggest(){
  let {x,y,a,b}=last
  if((lab.page+i)%2){[x,y]=[y,x];[a,b]=[b,a]}
  let theme=(lab.page*3+i+(contrast(a,b)>85?0:4))%8
- card(proposal(x,y,a,b,theme))
+ let idea=proposal(x,y,a,b,theme);idea.wedges=[1,3,2][i];card(idea)
  }
  btn($('lookbook'),'Weitere Kombinationen',()=>{lab.page++;suggest()})
 }
@@ -388,8 +388,8 @@ function pieces(){
  }
  if(d.wedges){
  let box=node(root,'section','')
- node(box,'h3',2*d.wedges+' Einsätze · '+(d.wedges===2?'innen und außen':'außen'))
- let w={extra,cut:{rise,seam,hem,inserts:d.wedges,roll:10000,reserve:0,rate:null}},v=estimate(w)
+ node(box,'h3',(d.wedges===2?4:2)+' Einsätze · '+(d.wedges===2?'innen und außen':d.wedges===3?'innen':'außen'))
+ let w={extra,cut:{rise,seam,hem,inserts:d.wedges===3?1:d.wedges,roll:10000,reserve:0,rate:null}},v=estimate(w)
  if(!v||v.error)node(box,'p','Mehrweite, Höhe und Zugaben angeben.')
  else{
  node(box,'p','Je Keil '+cm(v.base)+' cm fertige Saumbreite. Zuschnitt '+cm(v.wide*10)+' × '+cm(v.high*10)+' mm inklusive Zugaben.')
@@ -419,7 +419,7 @@ function pieces(){
 }
 function upload(){if(!leave())return;ui.close();go('Werkstatt');$('snap').click();$('batchType').value='Hose';window.denim.batch=true}
 function open(){
- lab.list=items.filter(x=>pants(x)&&!sold(x)&&!x.work?.ready&&original(x))
+ lab.list=items.filter(x=>openWork(x)&&original(x))
  ui.showModal();suggest()
 }
 $('choosePair').onclick=()=>{

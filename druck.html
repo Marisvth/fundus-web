@@ -146,10 +146,10 @@ header{gap:8px}nav a{padding:8px 4px}#dock{position:fixed;bottom:0;left:0;right:
 #calculator{margin-top:12px;align-self:start}#printBox{padding:14px;background:#eef4eb}#printOut{padding:12px;color:white;background:#143d34;border-radius:12px;margin:12px 0;font-size:14px}#printOut .row{padding:5px 0}#printOut .row:nth-last-child(-n+2){color:var(--lime);font-weight:700}
  @media(max-width:540px){nav a svg{display:none}nav a{font-size:12px;padding:9px 2px}#printBox{padding:10px}#printInputs label{font-size:13px}}
  @media(max-width:365px){nav a{font-size:11px}}
- </style></head><body>
+ #tabs{flex-wrap:wrap}#prepare39{margin:12px 0;background:#f4faef;border:1px solid #c7dfc7}#prepare39 summary{color:#155636}#prepare39 .line{flex-wrap:wrap}#prepare39 input{accent-color:#155636}#prepare39 p{margin:12px 0}</style></head><body>
 <header><div class="logo"><i data-icon="box"></i>Fundus</div><nav id="nav"></nav><div class="row"><button id="reload" aria-label="Bestand neu laden" hidden data-icon="refresh"></button><button id="logout" hidden>Abmelden</button></div></header>
 <p id="msg" role="status"></p>
-<section class="panel" id="login" hidden><div class="art" aria-hidden="true"><i data-icon="auto"></i><i data-icon="mode"></i><i data-icon="box"></i></div><h1>Fundus 3D-Drucke</h1><p>Dein Lager, deine Werkstatt und deine Verkäufe. Erfasse Artikel am Handy und arbeite am PC weiter.</p><button class="primary" id="google">Mit Google anmelden</button><small>Privater Bestand · Fundus 3.8.1</small></section>
+<section class="panel" id="login" hidden><div class="art" aria-hidden="true"><i data-icon="auto"></i><i data-icon="mode"></i><i data-icon="box"></i></div><h1>Fundus 3D-Drucke</h1><p>Dein Lager, deine Werkstatt und deine Verkäufe. Erfasse Artikel am Handy und arbeite am PC weiter.</p><button class="primary" id="google">Mit Google anmelden</button><small>Privater Bestand · Fundus 3.9</small></section>
 <main id="home" hidden>
 <section id="dashboard"><div id="dock" role="group" aria-label="Bereiche"></div>
 <div class="row spread hero"><div><h1 id="heading"></h1><p class="muted" id="sub"></p></div><div class="row"><button id="new" data-icon="plus">Artikel</button><button class="primary" id="snap" aria-label="Fotos als Artikel erfassen" data-icon="camera">Fotos</button></div></div>
@@ -157,7 +157,7 @@ header{gap:8px}nav a{padding:8px 4px}#dock{position:fixed;bottom:0;left:0;right:
 <small id="hint"></small><button class="dark" id="calculator" hidden>3D-Druck kalkulieren</button><details id="agenda" hidden></details><div class="tools"><input type="search" id="search" placeholder="Suchen …" aria-label="Suche"><button id="filters" aria-expanded="false" aria-controls="options" data-icon="filter">Filter</button><button id="layout" aria-label="Listenansicht"></button></div>
  <div id="options" hidden><select id="type" aria-label="Kategorie"></select><select id="platform" aria-label="Plattform"></select><select id="sorting" aria-label="Sortierung"><option>Standard</option><option value="name">Name A–Z</option><option value="place">Lagerort</option><option value="high">Preis absteigend</option><option value="low">Preis aufsteigend</option></select></div>
  <div class="row"><small id="scope"></small><button id="clear" hidden>Filter löschen</button></div>
-<div class="strip" id="tabs"></div><div id="report"></div><div id="grid"></div>
+<details class="panel" id="prepare39" hidden></details><div class="strip" id="tabs"></div><div id="report"></div><div id="grid"></div>
 <section id="empty" class="panel" hidden><h3>Keine passenden Artikel</h3><p class="muted">Ändere die Filter oder lege einen Artikel an.</p><button id="reset">Alle anzeigen</button></section>
 </section>
 <section id="capture" hidden><button class="close">← Zurück</button><div class="panel"><h2>Fotos in Artikel umwandeln</h2><p class="muted">Jedes Bild wird ein eigener Artikel. Namen kannst du später am PC ergänzen. Für mehrere Ansichten eines Artikels nutze „+ Artikel“.</p>
@@ -211,7 +211,7 @@ header{gap:8px}nav a{padding:8px 4px}#dock{position:fixed;bottom:0;left:0;right:
 </section>
 <div id="suggest"></div><label id="selling">Verkaufsstatus<select id="stage"><option value="Entwurf">Nicht inseriert</option><option value="Online">Inseriert</option><option>Reserviert</option><option>Verkauft</option></select></label>
 <div class="pair" id="sale"><label>Verkaufsdatum<input id="sold" type="date"></label><label>Erhalten (€)<input id="received" type="number" min="0" step=".01" inputmode="decimal"></label></div></div>
-<details id="listing"><summary>Vinted und weitere Plattformen</summary><div><small>Manueller Stand. Trage das tatsächliche Ablaufdatum ein. Vorlauf unter „Prüfen“ bei Kleinanzeigen 8 Tage, sonst 3 Tage.</small><div id="markets"></div><button id="more" type="button">＋ Plattform</button></div></details>
+<label>Sendungsgröße für Vinted<select id="parcel39"><option value="">Noch offen</option><option>Klein</option><option value="Mittel">Mittel · Schuhkarton</option><option>Groß</option><option>Groß und schwer</option></select></label><details id="listing"><summary>Vinted und weitere Plattformen</summary><div><small>Manueller Stand. Trage das tatsächliche Ablaufdatum ein. Vorlauf unter „Prüfen“ bei Kleinanzeigen 8 Tage, sonst 3 Tage.</small><div id="markets"></div><button id="more" type="button">＋ Plattform</button></div></details>
 <details open><summary>Anzeige vorbereiten</summary><div><p id="copyText"></p><div class="row" id="copies"></div><div id="downloads" class="row"></div><p class="muted">Text und Fotos übernehmen, dann auf der Plattform veröffentlichen.</p></div></details>
 <div class="row spread sticky"><button type="button" class="close">Abbrechen</button><button class="primary">Artikel speichern</button></div></form></main>
 <dialog id="pairView" aria-label="Fotovergleich"><div class="row spread"><h3>Fotovergleich</h3><button id="pairClose">Schließen</button></div><div class="pair"><div id="Vorher"></div><div id="Nachher"></div></div></dialog><dialog id="zoom"><button type="button" id="closeZoom">Schließen</button> Zum Zoomen antippen<div><img alt="Foto in Großansicht" id="big"></div></dialog><script>
@@ -324,7 +324,7 @@ const operations=['Maße und Verbreiterung festlegen','Innennähte auftrennen','
 const pants=x=>['Hose','Custom-Hose'].includes(x.kind)
 const expense=x=>Number(x.cost||0)+Number(x.material||0)
 const complete=x=>x.cost!=null&&x.material!=null&&x.received!=null
-const openWork=x=>pants(x)&&!x.work?.ready
+const openWork=x=>pants(x)&&!x.work?.ready&&!online(x)&&!sold(x)
 function progress(w={}){
  const planned=operations.filter((_,i)=>w.steps?.[i]>0),done=operations.filter((_,i)=>w.steps?.[i]===2)
  const next=operations.find((_,i)=>w.steps?.[i]===1)
@@ -484,10 +484,55 @@ function scoped(x){return $('platform').value?x.links.filter(l=>l.name===$('plat
 function listed(x){return !sold(x)&&($('platform').value?scoped(x).some(active):online(x))}
 let roles=[]
 
+function finishListed(x){
+ if(pants(x)&&(online(x)||sold(x)||x.links.some(l=>l.state==='Verkauft'))){
+  let w=x.work||{}
+  x.work={...w,ready:true,steps:(w.steps||[]).map(s=>s===1?0:s)}
+ }
+ return x
+}
+const canPrepare=x=>x.stage==='Entwurf'&&x.photos.length&&!x.links.some(l=>active(l)||l.state==='Verkauft'||l.name==='Vinted'&&(l.url||l.adId))
+function preparation(base){
+ const box=$('prepare39');box.replaceChildren()
+ const rows=base.filter(canPrepare)
+ box.hidden=area!=='Bestand'||tab!=='Bestand'||!rows.length
+ if(box.hidden)return
+ const approved=x=>x.meta?.approval?.revision===x.revision
+ let waiting=rows.filter(x=>!approved(x)),ok=rows.filter(approved)
+ let sum=node(box,'summary','Entwürfe vorbereiten · '+waiting.length+' offen · '+ok.length+' freigegeben')
+ if(!waiting.length)sum.textContent='Zur Vorbereitung freigegeben · '+ok.length
+ node(box,'p','Fotos und Angaben in Fundus auswerten? Offene Hosen bleiben in der Werkstatt. Für fertige Kleidung darf ein privater Vinted-Entwurf entstehen. Keine Veröffentlichung.')
+ const picks=[]
+ for(let x of [...waiting,...ok]){
+  let line=node(box,'div','');line.className='row line'
+  let c=node(line,'input','');c.type='checkbox';c.style.width='22px';c.checked=false;c.setAttribute('aria-label',x.title+' auswählen')
+  picks.push({x,c});let pic=node(line,'div','');photo(pic,x.photos[0]);pic.firstChild.style.cssText='width:54px;height:60px;object-fit:contain'
+  let label=node(line,'div','');node(label,'b',x.title+' · '+x.kind);node(label,'small',(approved(x)?'Freigegeben · ':'')+(openWork(x)?'Werkstatt':x.kind==='Kleidung'||pants(x)?'Fundus + ggf. Vinted-Entwurf':'Nur Fundus')).style.display='block'
+  btn(line,'Ansehen',()=>edit(x))
+ }
+ let actions=node(box,'div','');actions.className='row'
+ btn(actions,'Alle offenen auswählen',()=>picks.forEach(({x,c})=>c.checked=!approved(x)))
+ function change(grant){return run(async()=>{
+  let list=picks.filter(({x,c})=>c.checked&&approved(x)!==grant)
+  if(!list.length)throw Error('Bitte passende Artikel auswählen.')
+  if(!confirm(list.length+' Artikel: '+(grant?'Vorbereitung wie beschrieben freigeben?':'Freigabe zurücknehmen?')))return
+  let batchId=crypto.randomUUID()
+  try{for(let {x} of list){
+   let meta={...x.meta,links:x.meta?.links||x.links,approval:grant?{batchId,revision:x.revision+1,scope:openWork(x)?'Werkstatt':pants(x)||x.kind==='Kleidung'?'Kleidung':'Fundus'}:null}
+   let result=await api('/rest/v1/fundus_items?id=eq.'+encodeURIComponent(x.id)+'&revision=eq.'+x.revision,'PATCH',{note:(x.note||'')+marker+JSON.stringify(meta),revision:x.revision+1})
+   if(!result.length)throw Error('Artikel zwischenzeitlich geändert. Bitte Auswahl erneut prüfen.')
+  }}finally{await reload()}
+  $('msg').textContent=grant?'Freigabe gespeichert. Für den manuellen Start im Fundus-Chat „Freigegebene Artikel vorbereiten“ schreiben.':'Freigabe zurückgenommen.'
+ })}
+ btn(actions,'Auswahl freigeben',change(true),'primary')
+ if(ok.length)btn(actions,'Freigabe zurücknehmen',change(false))
+ node(box,'small','Änderungen am Artikel heben seine Freigabe auf. Der Status „Freigegeben“ bestätigt noch keinen Vinted-Entwurf.')
+}
+
 function unpack(x){
  let m={},i=x.note?.lastIndexOf(marker)??-1
  if(i>=0)try{let v=JSON.parse(x.note.slice(i+marker.length));if(Array.isArray(v.links)){m=v;x.note=x.note.slice(0,i)}}catch{}
- return {...x,meta:m,kind:x.category==='Kleidung'&&(m.pants??/hose|jeans/i.test(x.title))?'Hose':x.category,links:(m.links||[]).map(normalized),place:m.place||"",material:m.material??null,work:m.work,roles:m.roles||[],sold:m.sold||null,cost:m.cost??null,received:m.received??null,photos:x.photos||[]}
+ return finishListed({...x,meta:m,kind:x.category==='Kleidung'&&(m.pants??/hose|jeans/i.test(x.title))?'Hose':x.category,links:(m.links||[]).map(normalized),place:m.place||"",material:m.material??null,work:m.work,roles:m.roles||[],sold:m.sold||null,cost:m.cost??null,received:m.received??null,photos:x.photos||[]})
 }
 function valid(s){try{let u=new URL(s);return u.protocol==='https:'&&!u.username&&!u.password}catch{return false}}
 function btn(p,t,f,cls=''){let b=node(p,'button',t);b.type='button';b.onclick=f;b.className=cls;return b}
@@ -633,7 +678,7 @@ function render(){
  window.denim?.sync()
  $('new').lastChild.textContent=area==='Werkstatt'?'Hose':'Artikel'
  let base=items.filter(x=>allowed.includes(x.kind)),old=$('platform').value
- options($('platform'),[...new Set([...platforms,...base.flatMap(x=>x.links.map(l=>l.name))])],'Alle Plattformen')
+ preparation(base);options($('platform'),[...new Set([...platforms,...base.flatMap(x=>x.links.map(l=>l.name))])],'Alle Plattformen')
  $('platform').value=old;if($('platform').selectedIndex<0)$('platform').value=''
  let data=base.filter(x=>(!$('type').value||x.kind===$('type').value)&&(!$('platform').value||x.links.some(l=>l.name===$('platform').value))&&[x.title,x.detail,x.note,x.kind,x.place,x.work?.textile,x.meta?.printing?.spool].join(' ').toLowerCase().includes($('search').value.toLowerCase()))
  let stock=data.filter(x=>!sold(x)),sales=data.filter(sold).sort((a,b)=>(b.sold||'').localeCompare(a.sold||'')),live=stock.filter(listed)
@@ -674,9 +719,10 @@ function render(){
  groups['Alle Hosen']=pending.concat(ready)
  if(area==='Werkstatt'&&task&&['Werkstatt','Alle Hosen'].includes(tab))groups[tab]=groups[tab].filter(x=>x.work?.steps?.[operations.indexOf(task)]===1)
  groups['Reserviert']=live.filter(x=>label(x)==='Reserviert')
- const choices={Bestand:['Bestand','Nicht inseriert','Reserviert','Verkauft'],Werkstatt:['Werkstatt','Fertige Hosen','Ohne Plan','Alle Hosen'],Inserate:['Inseriert','Nicht inseriert','Reserviert','Fristen'],Finanzen:['Verkäufe','Kapital','Verkauft','Kosten offen','Angaben fehlen']}
+ const choices={Bestand:['Bestand','Nicht inseriert','Reserviert','Verkauft'],Werkstatt:['Werkstatt','Vorschläge','Fertige Hosen','Ohne Plan','Alle Hosen'],Inserate:['Inseriert','Nicht inseriert','Reserviert','Fristen'],Finanzen:['Verkäufe','Kapital','Verkauft','Kosten offen','Angaben fehlen']}
  $('tabs').replaceChildren()
  for(let k of choices[area]){
+ if(k==='Vorschläge'){btn($('tabs'),k,()=>window.denim.open());continue}
  let title=({'Bestand':'Alle auf Lager','Werkstatt':'Offen','Fertige Hosen':'Fertig','Nicht inseriert':'Ohne Inserat','Verkäufe':'Bilanz','Verkauft':'Verkauft','Fristen':'Prüfen · '+due.length,'Angaben fehlen':'Verkauf prüfen'})[k]||k
  let b=btn($('tabs'),title,()=>{task='';tab=k;render()},tab===k?'selected':'');b.setAttribute('aria-pressed',String(k===tab))
  }
@@ -786,9 +832,9 @@ async function save(x,files,old){
  try{localStorage.setItem('fundus3',JSON.stringify(next))}catch{throw Error('Lokaler Demospeicher voll. Bitte weniger Bilder auswählen.')}
  items=next;return
  }
- let {links,kind,cost,sold,received,place,material,work,roles,printing,...body}=x
+ finishListed(x);let {links,kind,cost,sold,received,place,material,work,roles,printing,...body}=x
  body.category=kind==='Hose'?'Kleidung':kind
- body.note+=marker+JSON.stringify({links,place,material,work,roles,printing,pants:kind==='Hose',cost,sold,received})
+ body.note+=marker+JSON.stringify({...old?.meta,approval:null,parcel:old?$('parcel39').value:($('editor').hidden?(pants(x)?'Mittel':''):$('parcel39').value),links,place,material,work,roles,printing,pants:kind==='Hose',cost,sold,received})
  if(old)body.revision=old.revision+1
  let result=await api('/rest/v1/fundus_items'+(old?'?id=eq.'+old.id+'&revision=eq.'+old.revision:''),old?'PATCH':'POST',body)
  if(!result.length)throw Error('Artikel geändert. Bitte neu laden.')
@@ -991,12 +1037,12 @@ function edit(x){
  for(let k of ['title','note','price','cost','material','place','detail','sold','received'])$(k).value=x?.[k]??''
  if($('title').value===blank)$('title').value=''
  $('kind').value=x?.kind||(area==='Werkstatt'?'Custom-Hose':$('type').value||allowed[0]);$('stage').value=x?.stage||'Entwurf'
- loadPrint(x?.meta?.printing);setupWork(x?.work);$('markets').replaceChildren();$('listing').open=mode!=='auto'
+ $('parcel39').value=x?.meta?.parcel||(pants({kind:$('kind').value})?'Mittel':'');loadPrint(x?.meta?.printing);setupWork(x?.work);$('markets').replaceChildren();$('listing').open=mode!=='auto'
  for(let n of ['Vinted','Kleinanzeigen','eBay'])market(n,x?.links.find(l=>l.name===n))
  for(let l of x?.links||[])if(!platforms.includes(l.name))market('',l)
  pics();update()
 }
-$('new').onclick=()=>edit(null)
+$('kind').addEventListener('change',()=>{$('parcel39').value=pants({kind:$('kind').value})?'Mittel':''});$('new').onclick=()=>edit(null)
 for(let [n,f] of [['Alles',draft],['Titel',x=>x.title===blank?'':x.title],['Beschreibung',x=>x.note||description(x)],['Preis',x=>x.price==null?'':String(x.price)]])btn($('copies'),n+' kopieren',()=>copy(f(values())))
 link($('copies'),'Kleinanzeigen öffnen','https://www.kleinanzeigen.de/p-anzeige-aufgeben.html')
 link($('copies'),'Vinted öffnen','https://www.vinted.de/items/new')
@@ -1004,9 +1050,10 @@ $('editor').onsubmit=run(async()=>{
  computePrint()
  let x=values()
  if(x.kind==='3D-Druck'&&x.printing.use&&x.material==null)throw Error('Kalkulation vervollständigen oder Übernahme ausschalten.')
- if(pants(x)&&x.work.ready&&x.work.steps.includes(1))throw Error('Bitte offene Schritte erledigen oder auslassen, bevor du die Hose freigibst.')
+
  if(x.title===blank&&!pendingPics.length&&!editing?.photos.length)throw Error('Bitte Foto oder Namen hinzufügen.')
  x.links=[...$('markets').children].map(f=>f.read()).filter(Boolean)
+ finishListed(x);if(pants(x)&&x.work.ready&&x.work.steps.includes(1))throw Error('Bitte offene Schritte zuerst abschließen.')
  if(new Set(x.links.map(l=>l.name.toLowerCase())).size!==x.links.length)throw Error('Plattform doppelt eingetragen.')
  if(!sold(x)&&x.links.some(l=>l.state==='Verkauft'))throw Error('Bitte Verkaufsstatus prüfen.')
  if(x.links.some(active)&&x.stage==='Entwurf')throw Error('Bitte aktive Anzeigen zuerst beenden.')
