@@ -23,29 +23,51 @@ article{border-radius:13px;transition:box-shadow .16s}article:hover{box-shadow:0
 @media(max-width:600px){.stats button{padding:10px 8px;gap:4px;flex-wrap:wrap}.stats span{font-size:12px;gap:4px}.stats b{font-size:17px}.stats i{padding:3px}.stats svg{width:16px;height:16px}.tools{padding:9px;margin:14px 0 0}.tools select,.tools input{height:44px}.hero{margin:16px 0}.strip{margin-top:10px}.strip button{padding:10px 6px}.strip button span{display:none}.strip button:first-child{display:none}.hero>.row{gap:6px}.hero button{padding:11px 8px}.logo{font-size:23px}#logout{font-size:13px;padding:9px}#grid{grid-template-columns:repeat(2,minmax(0,1fr))}article,.links>*{min-width:0;overflow-wrap:anywhere}#login{margin:7vh 4vw}nav a{font-size:13px}}
 
 #photosView img,.thumb{cursor:zoom-in}#zoom{border:0;padding:0;background:#111;border-radius:12px;width:min(96vw,1100px);max-width:96vw;color:white}#zoom::backdrop{background:#000b}#zoom img{display:block;width:100%;height:78vh;object-fit:contain;cursor:zoom-in}#zoom div{overflow:auto;max-height:78vh}#zoom img.large{width:180%;height:auto;cursor:zoom-out}#zoom button{color:#183d29;margin:8px}
+#steps label,.release{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;margin:0;border-bottom:1px solid #e1ebe0}
+#steps select{width:128px;flex-shrink:0;margin:0;padding:9px}.release{justify-content:flex-start}.release input{width:24px;height:24px;accent-color:#196138}
+#work{background:#edf5e9;padding:14px;border-radius:14px;margin:20px 0}
+#photosView select{font-size:14px;width:120px;padding:7px;display:block}
+#stats button{flex-wrap:wrap;min-width:0}#stats b{overflow-wrap:anywhere}
+.info small{display:block;margin:4px 0}.strip{flex-wrap:wrap}.strip button:first-child{display:flex}
+#balance,#progress{font-weight:600;color:#195632;align-self:center}
 </style></head><body>
 <header><div class="logo"><i data-icon="box"></i>Fundus</div><nav id="nav"></nav><div class="row"><button id="reload" aria-label="Bestand neu laden" hidden data-icon="refresh"></button><button id="logout" hidden>Abmelden</button></div></header>
 <p id="msg" role="status"></p>
-<section class="panel" id="login" hidden><h1>Fundus</h1><p>Fotografiere deine Artikel am Handy und bearbeite sie am PC weiter.</p><button class="primary" id="google">Mit Google anmelden</button><small>Privater Bestand · Fundus 3.1</small></section>
+<section class="panel" id="login" hidden><h1>Fundus</h1><p>Fotografiere deine Artikel am Handy und bearbeite sie am PC weiter.</p><button class="primary" id="google">Mit Google anmelden</button><small>Privater Bestand · Fundus 3.2</small></section>
 <main id="home" hidden>
 <section id="dashboard">
-<div class="row spread hero"><div><h1 id="heading"></h1><p class="muted" id="sub"></p></div><div class="row"><button id="new" data-icon="plus">Inserieren</button><button class="primary" id="snap" data-icon="camera">Fotos hinzufügen</button></div></div>
+<div class="row spread hero"><div><h1 id="heading"></h1><p class="muted" id="sub"></p></div><div class="row"><button id="new" data-icon="plus">Neu anlegen</button><button class="primary" id="snap" data-icon="camera">Fotos hinzufügen</button></div></div>
 <div class="stats" id="stats"></div>
-<div class="tools"><input type="search" id="search" placeholder="Artikel oder Teilenummer suchen" aria-label="Suche"><select id="type" aria-label="Kategorie"></select><select id="platform" aria-label="Plattform"></select></div>
+<div class="tools"><input type="search" id="search" placeholder="Artikel, Teilenummer oder Lagerort" aria-label="Suche"><select id="type" aria-label="Kategorie"></select><select id="platform" aria-label="Plattform"></select></div>
 <div class="strip" id="tabs"></div><div id="report"></div><div id="grid"></div>
 <section id="empty" class="panel" hidden><h3>Keine passenden Artikel</h3><p class="muted">Ändere die Filter oder lege einen Artikel an.</p><button id="reset">Alle anzeigen</button></section>
 </section>
-<section id="capture" hidden><button class="close">← Zurück</button><div class="panel"><h2>Fotos in Artikel umwandeln</h2><p class="muted">Jedes Bild wird ein eigener Artikel. Namen kannst du später am PC ergänzen. Für mehrere Ansichten eines Artikels nutze „Inserieren“.</p>
+<section id="capture" hidden><button class="close">← Zurück</button><div class="panel"><h2>Fotos in Artikel umwandeln</h2><p class="muted">Jedes Bild wird ein eigener Artikel. Namen kannst du später am PC ergänzen. Für mehrere Ansichten eines Artikels nutze „Neu anlegen“.</p>
 <label>Bereich<select id="batchType"></select></label><div class="row"><label class="btn primary" data-icon="camera">Kamera<input hidden id="camera" type="file" accept="image/*" capture="environment"></label><label class="btn">Fotomediathek<input id="gallery" hidden type="file" accept="image/*" multiple></label></div><div id="queue"></div><button id="upload" class="dark" hidden></button></div></section>
 <form hidden id="editor"><div class="row spread"><button type="button" class="close">← Zurück</button><h2 id="editorTitle"></h2></div>
 <div class="panel"><div id="photosView" class="row"></div><div class="row"><label class="btn" data-icon="camera">Kamera<input hidden id="singleCam" type="file" accept="image/*" capture="environment"></label><label class="btn">Fotomediathek<input hidden id="singleFiles" type="file" accept="image/*" multiple></label></div>
 <label>Kategorie<select id="kind"></select></label><label>Name (optional)<input id="title" maxlength="130" placeholder="Später benennen"></label>
 <label for="detail" id="detailLabel">Größe und Maße</label><input id="detail" aria-labelledby="detailLabel">
 <label>Beschreibung<textarea rows="4" id="note" placeholder="Zustand, Besonderheiten, Mängel"></textarea></label><button type="button" id="generate">Beschreibung erstellen</button>
-<div class="pair"><label>Preis (€)<input id="price" type="number" step=".01" min="0" inputmode="decimal"></label><label>Ausgaben (€)<input type="number" id="cost" min="0" step=".01" inputmode="decimal"></label></div>
-<div id="suggest"></div><label>Status<select id="stage"><option value="Entwurf">Nicht inseriert</option><option value="Online">Inseriert</option><option>Reserviert</option><option>Verkauft</option></select></label>
+<label>Lagerort<input id="place" maxlength="120" placeholder="Regal B · Kiste 3"></label>
+<div class="pair"><label>Angebot (€)<input id="price" type="number" step=".01" min="0" inputmode="decimal"></label><label>Einkauf (€)<input type="number" id="cost" min="0" step=".01" inputmode="decimal"></label>
+<label>Material (€)<input type="number" id="material" min="0" step=".01" inputmode="decimal"></label><p id="balance"></p></div>
+<small>Bisherige Ausgaben stehen im Einkauf. Bei Bedarf aufteilen. Für kostenlose Posten 0 eintragen.</small>
+<section id="work" hidden>
+<h2>Hosen-Werkstatt</h2>
+<div class="pair">
+<label>Bundumfang (cm)<input id="waist" type="number" step=".1" min="0" inputmode="decimal"></label>
+<label>Innenbein (cm)<input id="leg" type="number" step=".1" min="0" inputmode="decimal"></label>
+<label>Saumumfang je Bein (cm)<input id="width" type="number" step=".1" min="0" inputmode="decimal"></label>
+<label>Mehrweite je Bein (cm)<input id="extra" type="number" step=".1" min="0" inputmode="decimal"></label>
+</div><b id="goal"></b>
+<div class="pair"><label>Stoff<input id="textile" maxlength="120"></label><label>Bedarf (m)<input id="fabric" type="number" min="0" step=".01" inputmode="decimal"></label></div>
+<h3>Arbeitsschritte</h3><p id="progress"></p>
+<div id="steps"></div><label class="release"><input id="ready" type="checkbox"> Verkaufsfertig</label>
+</section>
+<div id="suggest"></div><label>Verkaufsstatus<select id="stage"><option value="Entwurf">Nicht inseriert</option><option value="Online">Inseriert</option><option>Reserviert</option><option>Verkauft</option></select></label>
 <div class="pair" id="sale"><label>Verkaufsdatum<input id="sold" type="date"></label><label>Erhalten (€)<input id="received" type="number" min="0" step=".01" inputmode="decimal"></label></div></div>
-<details id="listing"><summary>Plattformen und Ablaufdaten</summary><div><small>Manueller Stand. Trage das tatsächliche Ablaufdatum ein. Drei Tage vorher erscheint die Anzeige unter „Fristen“.</small><div id="markets"></div><button id="more" type="button">＋ Plattform</button></div></details>
+<details id="listing"><summary>Vinted und weitere Plattformen</summary><div><small>Manueller Stand. Trage das tatsächliche Ablaufdatum ein. Drei Tage vorher erscheint die Anzeige unter „Fristen“.</small><div id="markets"></div><button id="more" type="button">＋ Plattform</button></div></details>
 <details open><summary>Anzeige vorbereiten</summary><div><p id="copyText"></p><div class="row" id="copies"></div><div id="downloads" class="row"></div><p class="muted">Text und Fotos übernehmen, dann auf der Plattform veröffentlichen.</p></div></details>
 <div class="row spread sticky"><button type="button" class="close">Abbrechen</button><button class="primary">Artikel speichern</button></div></form></main>
 <dialog id="zoom"><button type="button" id="closeZoom">Schließen</button> Zum Zoomen antippen<div><img alt="Foto in Großansicht" id="big"></div></dialog><script>
@@ -90,7 +112,7 @@ async function saveSession(data){
 async function clearSession(){
  session=null;items=[];editing=null
  try{localStorage.setItem(sk,'null')}catch{}
- $('zoom').close();signed.clear();back();$('reload').hidden=true;$('markets').replaceChildren();$('copyText').textContent='';$('downloads').replaceChildren();$('search').value=''
+ $('zoom').close();$('big').removeAttribute('src');$('balance').textContent=$('progress').textContent=$('goal').textContent='';$('steps').replaceChildren();$('suggest').replaceChildren();signed.clear();back();$('reload').hidden=true;$('markets').replaceChildren();$('copyText').textContent='';$('downloads').replaceChildren();$('search').value=''
  $('home').hidden=$('logout').hidden=true;$('login').hidden=false
  await backup('clear')
 }
@@ -150,12 +172,48 @@ let tab='Bestand',pendingPics=[],batch=[],busy=false
 const money=v=>v==null?'–':Number(v).toLocaleString('de-DE',{style:'currency',currency:'EUR'}),num=id=>$(id).value===''?null:Number($(id).value)
 function day(offset=0){let d=new Date();d.setDate(d.getDate()+offset);return new Date(+d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
 const date=d=>d?d.split('-').reverse().join('.'):'offen',active=l=>['Online','Reserviert'].includes(l.state),sold=x=>x.stage==='Verkauft',online=x=>active({state:x.stage})||x.links.some(active)
-const label=x=>sold(x)?'Verkauft':x.stage==='Reserviert'?'Reserviert':online(x)?'Inseriert':'Nicht inseriert'
+const label=x=>sold(x)?'Verkauft':scoped(x).some(l=>l.state==='Reserviert')||(!$('platform').value&&x.stage==='Reserviert')?'Reserviert':listed(x)?'Inseriert':'Nicht inseriert'
 const marker='\n\n[Fundus 2.2] ',blank='Ohne Namen'
+const operations=['Maße und Verbreiterung festlegen','Innennähte auftrennen','Außennähte auftrennen','Stoffdreiecke zuschneiden','Dreiecke einsetzen und vernähen','Bleichen','Bemalen','Qualitätskontrolle','Produktfotos']
+const pants=x=>['Hose','Custom-Hose'].includes(x.kind)
+const expense=x=>Number(x.cost||0)+Number(x.material||0)
+const complete=x=>x.cost!=null&&x.material!=null&&x.received!=null
+const openWork=x=>pants(x)&&!x.work?.ready
+function progress(w={}){
+ const planned=operations.filter((_,i)=>w.steps?.[i]>0),done=operations.filter((_,i)=>w.steps?.[i]===2)
+ const next=operations.find((_,i)=>w.steps?.[i]===1)
+ return w.ready?'Verkaufsfertig':!planned.length?'Unbearbeitet':done.length+'/'+planned.length+' · '+(next||'Freigabe offen')
+}
+function setupWork(w={}){
+ $('steps').replaceChildren()
+ operations.forEach((op,i)=>{
+  let row=node($('steps'),'label',op),s=node(row,'select','')
+  options(s,['Auslassen','Offen','Erledigt']);s.selectedIndex=w.steps?.[i]??0
+ })
+ for(let k of ['waist','leg','width','extra','fabric','textile'])$(k).value=w[k]??''
+ $('ready').checked=!!w.ready
+}
+function readWork(){
+ return {steps:[...$('steps').querySelectorAll('select')].map(s=>s.selectedIndex),ready:$('ready').checked,
+ waist:num('waist'),leg:num('leg'),width:num('width'),extra:num('extra'),fabric:num('fabric'),textile:$('textile').value.trim()}
+}
+function workshop(x){
+ $('work').hidden=!pants(x)
+ let w=readWork()
+ $('progress').textContent=progress(w)
+ $('goal').textContent=w.width!=null&&w.extra!=null?'Zielumfang je Bein '+Number((w.width+w.extra).toFixed(2)).toLocaleString('de-DE')+' cm':''
+ $('balance').textContent='Kosten '+money(expense(x))+' · '+(sold(x)?'Gewinn ':'Möglicher Gewinn ')+money(x.cost!=null&&x.material!=null&&(sold(x)?num('received'):x.price)!=null?(sold(x)?num('received'):x.price)-expense(x):null)
+}
+function platformName(v){let key=v.trim();return platforms.find(p=>p.toLowerCase()===key.toLowerCase())||key}
+function normalized(l){return {...l,name:platformName(l.name),state:/^(online|inseriert|aktiv)$/i.test(l.state.trim())?'Online':l.state.trim()}}
+function scoped(x){return $('platform').value?x.links.filter(l=>l.name===$('platform').value):x.links}
+function listed(x){return !sold(x)&&($('platform').value?scoped(x).some(active):online(x))}
+let roles=[]
+
 function unpack(x){
  let m={},i=x.note?.lastIndexOf(marker)??-1
  if(i>=0)try{let v=JSON.parse(x.note.slice(i+marker.length));if(Array.isArray(v.links)){m=v;x.note=x.note.slice(0,i)}}catch{}
- return {...x,kind:x.category==='Kleidung'&&(m.pants||/hose|jeans/i.test(x.title))?'Hose':x.category,links:m.links||[],sold:m.sold||null,cost:m.cost??null,received:m.received??null,photos:x.photos||[]}
+ return {...x,kind:x.category==='Kleidung'&&(m.pants??/hose|jeans/i.test(x.title))?'Hose':x.category,links:(m.links||[]).map(normalized),place:m.place||"",material:m.material??null,work:m.work,roles:m.roles||[],sold:m.sold||null,cost:m.cost??null,received:m.received??null,photos:x.photos||[]}
 }
 function valid(s){try{let u=new URL(s);return u.protocol==='https:'&&!u.username&&!u.password}catch{return false}}
 function btn(p,t,f,cls=''){let b=node(p,'button',t);b.type='button';b.onclick=f;b.className=cls;return b}
@@ -167,53 +225,69 @@ $('heading').textContent=mode==='home'?'Mein Bestand':modes[mode]
 function link(p,t,url){let a=node(p,'a',t+' ↗');a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a}
 function issues(x){
  let out=[]
- for(let l of x.links.filter(active)){
+ for(let l of scoped(x).filter(active)){
  let why=sold(x)||x.links.some(y=>y.state==='Verkauft')?'Verkauf prüfen · Anzeige beenden':l.end&&l.end<day()?'Frist vorbei · neu einstellen?':l.end&&l.end<=day(3)?'Bald verlängern':!l.date||Date.now()-l.date>=604800000?'Online-Status prüfen':''
  if(why)out.push({x,l,why})
  }
- if(!sold(x)&&online(x)&&!x.links.some(active))out.push({x,l:{name:'Plattform fehlt'},why:'Anzeige zuordnen'})
+ if(!$("platform").value&&!sold(x)&&online(x)&&!x.links.some(active))out.push({x,l:{name:'Plattform fehlt'},why:'Anzeige zuordnen'})
  return out
 }
 function render(){
  let base=items.filter(x=>allowed.includes(x.kind)),old=$('platform').value
  options($('platform'),[...new Set([...platforms,...base.flatMap(x=>x.links.map(l=>l.name))])],'Alle Plattformen')
  $('platform').value=old;if($('platform').selectedIndex<0)$('platform').value=''
- let data=base.filter(x=>(!$('type').value||x.kind===$('type').value)&&(!$('platform').value||x.links.some(l=>l.name===$('platform').value))&&[x.title,x.detail,x.note,x.kind].join(' ').toLowerCase().includes($('search').value.toLowerCase()))
- let stock=data.filter(x=>!sold(x)),sales=data.filter(sold).sort((a,b)=>(b.sold||'').localeCompare(a.sold||'')),live=stock.filter(online)
- let due=data.flatMap(issues),sum=k=>sales.reduce((n,x)=>n+Number(x[k]||0),0),rev=sum('received'),cost=sum('cost')
- let groups={'Bestand':stock,'Nicht inseriert':stock.filter(x=>!online(x)),'Inseriert':live,'Verkauft':sales.filter(x=>!x.sold||x.sold>=day(-20))}
+ let data=base.filter(x=>(!$('type').value||x.kind===$('type').value)&&(!$('platform').value||x.links.some(l=>l.name===$('platform').value))&&[x.title,x.detail,x.note,x.kind,x.place,x.work?.textile].join(' ').toLowerCase().includes($('search').value.toLowerCase()))
+ let stock=data.filter(x=>!sold(x)),sales=data.filter(sold).sort((a,b)=>(b.sold||'').localeCompare(a.sold||'')),live=stock.filter(listed)
+ let due=data.flatMap(issues)
+ const sum=(rows,fn)=>rows.reduce((n,x)=>n+Math.round(100*fn(x)),0)/100
+ const rev=sum(sales,x=>Number(x.received||0)),cost=sum(sales,expense),capital=sum(stock,expense)
+ const known=sales.filter(complete),profit=sum(known,x=>x.received-expense(x))
+ const pending=stock.filter(openWork),ready=stock.filter(x=>pants(x)&&x.work?.ready)
+ let groups={'Bestand':stock,...(mode==='auto'?{}:{'Werkstatt':pending,'Fertige Hosen':ready}),'Nicht inseriert':stock.filter(x=>!listed(x)),'Inseriert':live,'Verkauft':sales}
  $('sub').textContent=(mode==='home'?'Klamotten und Autoteile':'Eigener Bestand')+' · '+stock.length+' Artikel · Status manuell'
  $('stats').replaceChildren()
- for(let [i,t,n,key] of [['box','Im Bestand',stock.length,'Bestand'],['live','Inseriert',live.length,'Inseriert'],['clock','Fristen & Prüfung',due.length,'Fristen'],['money','Einnahmen',money(rev),'Verkäufe']]){
+ for(let [i,t,n,key] of [['box','Im Bestand',stock.length,'Bestand'],['live','Inseriert',live.length,'Inseriert'],...(mode==='auto'?[]:[['mode','Offene Hosen',pending.length,'Werkstatt'],['mode','Fertige Hosen',ready.length,'Fertige Hosen']]),['money','Gebunden',money(capital),'Bestand'],['box','Verkauft',sales.length,'Verkauft'],['money','Gewinn',money(known.length||!sales.length?profit:null),'Verkäufe'],['money','Einnahmen',money(rev),'Verkäufe']]){
  let b=btn($('stats'),'',()=>{tab=key;render()});let s=node(b,'span','');node(s,'i','').innerHTML=icon(i);s.append(t);node(b,'b',n)
  }
+ $('sub').textContent+=' · Kapital aus erfassten Kosten ('+stock.filter(x=>x.cost==null||x.material==null).length+' unvollständig) · Gewinn aus '+known.length+'/'+sales.length+' Verkäufen'
  $('tabs').replaceChildren()
  for(let k of [...Object.keys(groups),'Fristen','Verkäufe']){
- let b=btn($('tabs'),k,()=>{tab=k;render()},tab===k?'selected':'');if(groups[k])node(b,'span',groups[k].length)
+ let b=btn($('tabs'),k==='Fristen'?'Prüfen ('+due.length+')':k,()=>{tab=k;render()},tab===k?'selected':'');if(groups[k])node(b,'span',groups[k].length)
  }
  let report=$('report'),grid=$('grid');report.replaceChildren();grid.replaceChildren()
+ if(tab==='Bestand'&&due.some(y=>!y.l.state))btn(report,'Inserate ohne Plattform prüfen',()=>{tab='Fristen';render()},'urgent')
  function panel(t){let p=node(report,'section','');p.className='panel';node(p,'h2',t);return p}
  if(tab==='Verkäufe'){
  let p=panel('Verkaufsübersicht · '+sales.length+' Artikel')
- node(p,'p','Erhalten '+money(rev)+' · Ausgaben '+money(cost)+' · Saldo '+money(rev-cost))
- node(p,'small','Nur eingetragene Beträge. Bei '+sales.filter(x=>x.received==null||x.cost==null).length+' Verkäufen fehlen noch Angaben.')
- for(let x of sales){let r=node(p,'div','');r.className='row spread line';btn(r,x.title,()=>edit(x));node(r,'span',date(x.sold)+' · Erlös '+money(x.received)+' · Kosten '+money(x.cost)+' · Saldo '+money(x.received!=null&&x.cost!=null?x.received-x.cost:null))}
+ node(p,'p','Erhalten '+money(rev)+' · Ausgaben '+money(cost)+' · Gewinn aus vollständigen Verkäufen '+money(known.length||!sales.length?profit:null))
+ node(p,'small','Nur eingetragene Beträge. Bei '+sales.filter(x=>!complete(x)).length+' Verkäufen fehlen noch Angaben.')
+ for(let x of sales){let r=node(p,'div','');r.className='row spread line';btn(r,x.title,()=>edit(x));node(r,'span',date(x.sold)+' · Erlös '+money(x.received)+' · Kosten '+money(expense(x))+' · Gewinn '+money(complete(x)?x.received-expense(x):null))}
  }else if(tab==='Fristen'){
- let p=panel('Anzeigen prüfen'),rows=data.flatMap(x=>x.links.filter(active).map(l=>({x,l,why:due.find(y=>y.l===l)?.why}))).concat(due.filter(y=>!y.l.state))
+ let p=panel('Anzeigen prüfen'),rows=data.flatMap(x=>scoped(x).filter(active).map(l=>({x,l,why:due.find(y=>y.l===l)?.why}))).concat(due.filter(y=>!y.l.state))
  node(p,'small','Manuelle Angaben · Drei Tage Vorlauf · Status alle sieben Tage prüfen')
  if(!rows.length)node(p,'p','Keine aktiven Anzeigen erfasst.')
  for(let {x,l,why} of rows.sort((a,b)=>Number(!!b.why)-Number(!!a.why)||(a.l.end||'z').localeCompare(b.l.end||'z'))){
  let r=node(p,'div','');r.className='row line';btn(r,x.title,()=>{edit(x);$('listing').open=true;$('listing').scrollIntoView()})
  if(valid(l.url))link(r,l.name,l.url);else node(r,'b',l.name)
- node(r,'span','Ablauf '+date(l.end));if(why)node(r,'small',why).className='urgent'
+ if(!l.state&&x.kind!=='Autoteil')btn(r,'Vinted zuordnen',()=>{
+ edit(x);let field=$('markets').querySelector('select')
+ field.value=x.stage==='Reserviert'?'Reserviert':'Online';field.onchange()
+ $('listing').open=true;$('listing').scrollIntoView()
+ });else if(l.state)node(r,'span','Ablauf '+date(l.end));if(why)node(r,'small',why).className='urgent'
  }
  }else{
- if(tab==='Verkauft')node(report,'small','Letzte 21 Tage und Verkäufe ohne Datum. Alle Verkäufe findest du unter „Verkäufe“.')
+ if(tab==='Werkstatt'){
+ let p=panel('Hosen-Werkstatt')
+ node(p,'p','Offene Hosen · '+sum(pending,x=>x.work?.fabric||0).toLocaleString('de-DE')+' m Stoff eingeplant')
+ btn(p,'＋ Hose erfassen',()=>{edit(null);$('kind').value='Custom-Hose';update()},'primary')
+ }
  for(let x of groups[tab]){
  let a=node(grid,'article',''),b=btn(a,'',()=>edit(x)),pic=node(b,'div','');pic.className='pic'
- if(x.photos.length)photo(pic,x.photos[0]);else pic.innerHTML=icon(x.kind==='Autoteil'?'auto':'mode')
+ if(x.photos.length)photo(pic,x.photos[x.roles?.indexOf('Nachher')]||x.photos[0]);else pic.innerHTML=icon(x.kind==='Autoteil'?'auto':'mode')
  node(b,'span',label(x)).className='tag '+(sold(x)?'sold':online(x)?'live':'')
  let info=node(b,'div','');info.className='info';node(info,'small',[x.kind,x.detail].filter(Boolean).join(' · '));node(info,'h3',x.title);node(info,'strong',sold(x)?money(x.received):x.price==null?'Preis offen':money(x.price))
+ if(x.place)node(info,'small',x.place)
+ if(pants(x))node(info,'small',progress(x.work))
  let bar=node(a,'div','');bar.className='links'
  for(let l of x.links){let t=l.name+' · '+l.state;if(valid(l.url))link(bar,t,l.url);else node(bar,'span',t)}
  if(issues(x).length)btn(bar,'Prüfen',()=>{tab='Fristen';render()},'urgent')
@@ -255,9 +329,9 @@ async function save(x,files,old){
  try{localStorage.setItem('fundus3',JSON.stringify(next))}catch{throw Error('Lokaler Demospeicher voll. Bitte weniger Bilder auswählen.')}
  items=next;return
  }
- let {links,kind,cost,sold,received,...body}=x
+ let {links,kind,cost,sold,received,place,material,work,roles,...body}=x
  body.category=kind==='Hose'?'Kleidung':kind
- body.note+=marker+JSON.stringify({links,pants:kind==='Hose',cost,sold,received})
+ body.note+=marker+JSON.stringify({links,place,material,work,roles,pants:kind==='Hose',cost,sold,received})
  if(old)body.revision=old.revision+1
  let result=await api('/rest/v1/fundus_items'+(old?'?id=eq.'+old.id+'&revision=eq.'+old.revision:''),old?'PATCH':'POST',body)
  if(!result.length)throw Error('Artikel geändert. Bitte neu laden.')
@@ -266,7 +340,7 @@ function page(id){
  for(let k of ['dashboard','editor','capture'])$(k).hidden=id!==k
  $('msg').textContent='';$('reload').hidden=id!=='dashboard';scrollTo(0,0)
 }
-function back(){editing=null;pendingPics=[];batch=[];$('editor').reset();$('queue').replaceChildren();$('photosView').replaceChildren();page('dashboard');render()}
+function back(){editing=null;roles=[];pendingPics=[];batch=[];$('editor').reset();$('queue').replaceChildren();$('photosView').replaceChildren();page('dashboard');render()}
 document.querySelectorAll('.close').forEach(b=>b.onclick=()=>{if(confirm('Ungespeicherte Eingaben verwerfen?'))back()})
 $('snap').onclick=()=>{page('capture');$('batchType').value=$('type').value||allowed[0];queue()}
 function queue(){
@@ -316,22 +390,27 @@ function market(name,old){
  let check=btn(f,old?.date?'Stand '+new Date(old.date).toLocaleDateString('de-DE')+' · Heute geprüft':'Heute geprüft',()=>{f.checked=true;check.textContent='✓ Heute geprüft'})
  f.read=()=>{
  if(!state.selectedIndex&&!url.value&&!end.value)return null
- let key=name||custom.value.trim()
+ let key=name||platformName(custom.value)
  if(!key||state.selectedIndex<=0||url.value&&!valid(url.value))throw Error('Bitte Plattform, Status und ggf. gültigen https-Link prüfen.')
  return {name:key,state:state.value,url:url.value,end:end.value,date:!f.checked&&old?.state===state.value&&old.url===url.value?old.date:Date.now()}
  }
- state.onchange=()=>{if(state.value==='Verkauft')$('stage').value='Verkauft';else if(active({state:state.value})&&$('stage').value==='Entwurf')$('stage').value='Online';update()}
+ state.onchange=()=>{
+ const states=[...$('markets').querySelectorAll('select')].map(s=>s.value)
+ if(states.includes('Verkauft'))$('stage').value='Verkauft'
+ else if($('stage').value!=='Verkauft')$('stage').value=states.includes('Reserviert')?'Reserviert':states.includes('Online')?'Online':'Entwurf'
+ update()
+ }
 }
 $('more').onclick=()=>market('')
 function draft(x){return [x.title===blank?'':x.title,x.detail&&!x.note?.includes(x.detail)?x.detail:'',x.note,x.price!=null?money(x.price):''].filter(Boolean).join('\n\n')}
 async function copy(t){if(!t)return alert('Bitte erst Angaben ergänzen.');try{await navigator.clipboard.writeText(t);$('msg').textContent='Kopiert';setTimeout(()=>{if($('msg').textContent==='Kopiert')$('msg').textContent=''},1800)}catch{prompt('Zum Kopieren markieren',t)}}
-function values(){return {title:$('title').value.trim()||blank,kind:$('kind').value,detail:$('detail').value.trim(),note:$('note').value.trim(),price:num('price'),cost:num('cost'),stage:$('stage').value}}
+function values(){return {title:$('title').value.trim()||blank,kind:$('kind').value,detail:$('detail').value.trim(),note:$('note').value.trim(),price:num('price'),cost:num('cost'),place:$('place').value.trim(),material:num('material'),work:pants({kind:$('kind').value})?readWork():editing?.work,roles:[...roles],stage:$('stage').value}}
 function description(x){
  return ['Ich verkaufe '+(x.title===blank?'diesen Artikel': '„'+x.title+'“')+'.',x.detail?(x.kind==='Autoteil'?'Teilenummer / Fahrzeug: ':'Größe / Maße: ')+x.detail:'',x.note,'Bei Fragen melde dich gerne.'].filter(Boolean).join('\n\n')
 }
 $('generate').onclick=()=>{let x=values();if(!x.note.startsWith('Ich verkaufe '))$('note').value=description(x);update()}
 function update(){
- let x=values();$('detailLabel').textContent=x.kind==='Autoteil'?'Teilenummer / Fahrzeug':'Größe und Maße'
+ let x=values();workshop(x);$('detailLabel').textContent=x.kind==='Autoteil'?'Teilenummer / Fahrzeug':'Größe und Maße'
  $('sale').hidden=!sold(x);$('sold').required=sold(x);$('sold').max=day()
  if(sold(x)&&!$('sold').value&&!sold(editing||{}))$('sold').value=day()
  $('copyText').textContent=draft(x)||'Ergänze einen Namen oder eine Beschreibung.'
@@ -344,19 +423,25 @@ $('editor').oninput=update
 function pics(){
  let p=$('photosView'),d=$('downloads');p.replaceChildren();d.replaceChildren()
  for(let path of editing?.photos||[]){
- let img=photo(p,path),i=d.childElementCount+1
+ let i=d.childElementCount+1;photo(slot(i-1),path)
  btn(d,'Foto '+i+' laden',run(async()=>{let r=await fetch(await source(path));if(!r.ok)throw Error('Foto nicht geladen.');let blob=await r.blob();let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Fundus-'+i+(blob.type.includes('svg')?'.svg':'.jpg');a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}))
  }
- for(let f of pendingPics)preview(p,f)
+ function slot(i){
+ let box=node(p,'div',''),s=node(box,'select','')
+ options(s,['Artikelbild','Vorher','Nachher']);s.value=roles[i]||'Artikelbild';s.setAttribute('aria-label','Foto '+(i+1))
+ s.onchange=()=>roles[i]=s.value
+ return box
+ }
+ pendingPics.forEach((f,i)=>preview(slot((editing?.photos.length||0)+i),f))
 }
 $('singleFiles').onchange=$('singleCam').onchange=e=>{pendingPics.push(...e.target.files);e.target.value='';pics()}
 function edit(x){
- editing=x;page('editor');$('editor').reset();$('editorTitle').textContent=x?'Artikel bearbeiten':'Inserieren'
- for(let k of ['title','note','price','cost','detail','sold','received'])$(k).value=x?.[k]??''
+ roles=[...(x?.roles||[])];editing=x;page('editor');$('editor').reset();$('editorTitle').textContent=x?'Artikel bearbeiten':'Neu anlegen'
+ for(let k of ['title','note','price','cost','material','place','detail','sold','received'])$(k).value=x?.[k]??''
  if($('title').value===blank)$('title').value=''
  $('kind').value=x?.kind||$('type').value||allowed[0];$('stage').value=x?.stage||'Entwurf'
- $('markets').replaceChildren();$('listing').open=false
- for(let n of platforms)market(n,x?.links.find(l=>l.name===n))
+ setupWork(x?.work);$('markets').replaceChildren();$('listing').open=mode!=='auto'
+ for(let n of ['Vinted','Kleinanzeigen','eBay'])market(n,x?.links.find(l=>l.name===n))
  for(let l of x?.links||[])if(!platforms.includes(l.name))market('',l)
  pics();update()
 }
@@ -366,6 +451,7 @@ link($('copies'),'Kleinanzeigen öffnen','https://www.kleinanzeigen.de/p-anzeige
 link($('copies'),'Vinted öffnen','https://www.vinted.de/items/new')
 $('editor').onsubmit=run(async()=>{
  let x=values()
+ if(pants(x)&&x.work.ready&&x.work.steps.includes(1))throw Error('Bitte offene Schritte erledigen oder auslassen, bevor du die Hose freigibst.')
  if(x.title===blank&&!pendingPics.length&&!editing?.photos.length)throw Error('Bitte Foto oder Namen hinzufügen.')
  x.links=[...$('markets').children].map(f=>f.read()).filter(Boolean)
  if(new Set(x.links.map(l=>l.name.toLowerCase())).size!==x.links.length)throw Error('Plattform doppelt eingetragen.')
