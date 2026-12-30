@@ -146,14 +146,19 @@ header{gap:8px}nav a{padding:8px 4px}#dock{position:fixed;bottom:0;left:0;right:
 #calculator{margin-top:12px;align-self:start}#printBox{padding:14px;background:#eef4eb}#printOut{padding:12px;color:white;background:#143d34;border-radius:12px;margin:12px 0;font-size:14px}#printOut .row{padding:5px 0}#printOut .row:nth-last-child(-n+2){color:var(--lime);font-weight:700}
  @media(max-width:540px){nav a svg{display:none}nav a{font-size:12px;padding:9px 2px}#printBox{padding:10px}#printInputs label{font-size:13px}}
  @media(max-width:365px){nav a{font-size:11px}}
- #tabs{flex-wrap:wrap}#prepare39{margin:12px 0;background:#f4faef;border:1px solid #c7dfc7}#prepare39 summary{color:#155636}#prepare39 .line{flex-wrap:wrap}#prepare39 input{accent-color:#155636}#prepare39 p{margin:12px 0}</style></head><body>
+ #tabs{flex-wrap:wrap}#prepare39{margin:12px 0;background:#f4faef;border:1px solid #c7dfc7}#prepare39 summary{color:#155636}#prepare39 .line{flex-wrap:wrap}#prepare39 input{accent-color:#155636}#prepare39 p{margin:12px 0}#kaArchive{background:#fff8e9;border:1px solid #eddbb6;margin:14px 0;overflow-wrap:anywhere}
+ #kaArchive summary{color:#694918;font-weight:650}#kaArchive .row{flex-wrap:wrap}
+ #kaArchive img{display:block;width:94px;height:110px;object-fit:contain}
+ #kaArchive button,#kaArchive a{margin:4px;max-width:100%;white-space:normal;height:auto}
+ #kaArchive details{margin-top:9px;padding:10px}
+ </style></head><body>
 <header><div class="logo"><i data-icon="box"></i>Fundus</div><nav id="nav"></nav><div class="row"><button id="reload" aria-label="Bestand neu laden" hidden data-icon="refresh"></button><button id="logout" hidden>Abmelden</button></div></header>
 <p id="msg" role="status"></p>
-<section class="panel" id="login" hidden><div class="art" aria-hidden="true"><i data-icon="auto"></i><i data-icon="mode"></i><i data-icon="box"></i></div><h1>Fundus Autoteile</h1><p>Dein Lager, deine Werkstatt und deine Verkäufe. Erfasse Artikel am Handy und arbeite am PC weiter.</p><button class="primary" id="google">Mit Google anmelden</button><small>Privater Bestand · Fundus 3.9</small></section>
+<section class="panel" id="login" hidden><div class="art" aria-hidden="true"><i data-icon="auto"></i><i data-icon="mode"></i><i data-icon="box"></i></div><h1>Fundus Autoteile</h1><p>Dein Lager, deine Werkstatt und deine Verkäufe. Erfasse Artikel am Handy und arbeite am PC weiter.</p><button class="primary" id="google">Mit Google anmelden</button><small>Privater Bestand · Fundus 4.2</small></section>
 <main id="home" hidden>
 <section id="dashboard"><div id="dock" role="group" aria-label="Bereiche"></div>
 <div class="row spread hero"><div><h1 id="heading"></h1><p class="muted" id="sub"></p></div><div class="row"><button id="new" data-icon="plus">Artikel</button><button class="primary" id="snap" aria-label="Fotos als Artikel erfassen" data-icon="camera">Fotos</button></div></div>
-<div class="stats" id="stats"></div>
+<details class="panel" id="kaArchive" hidden></details><div class="stats" id="stats"></div>
 <small id="hint"></small><button class="dark" id="calculator" hidden>3D-Druck kalkulieren</button><details id="agenda" hidden></details><div class="tools"><input type="search" id="search" placeholder="Suchen …" aria-label="Suche"><button id="filters" aria-expanded="false" aria-controls="options" data-icon="filter">Filter</button><button id="layout" aria-label="Listenansicht"></button></div>
  <div id="options" hidden><select id="type" aria-label="Kategorie"></select><select id="platform" aria-label="Plattform"></select><select id="sorting" aria-label="Sortierung"><option>Standard</option><option value="name">Name A–Z</option><option value="place">Lagerort</option><option value="high">Preis absteigend</option><option value="low">Preis aufsteigend</option></select></div>
  <div class="row"><small id="scope"></small><button id="clear" hidden>Filter löschen</button></div>
@@ -673,7 +678,87 @@ function photo(p,path){
  return img
 }
 
+function kaPanel(){
+ const panel=$('kaArchive')
+ panel.hidden=demo||!session||area!=='Bestand'
+ if(!session){panel.replaceChildren();return}
+ if(panel.hidden)return
+ const rows=items.filter(x=>allowed.includes(x.kind)&&x.links.some(l=>l.name==='Kleinanzeigen'))
+ const ka=x=>x.links.find(l=>l.name==='Kleinanzeigen')
+ const canExtend=x=>!sold(x)&&x.stage!=='Reserviert'&&ka(x).state==='Online'&&!x.links.some(l=>['Reserviert','Verkauft'].includes(l.state))
+ const soon=x=>canExtend(x)&&ka(x).end&&ka(x).end<=day(8)
+ panel.replaceChildren()
+ const due=rows.filter(soon).length
+ node(panel,'summary','Kleinanzeigen · Archiv'+(due?' · '+due+' Frist(en) prüfen':''))
+ node(panel,'p','Fundus sichert jede gespeicherte Fassung mit Kleinanzeigen-Zuordnung. Änderungen direkt auf Kleinanzeigen bitte hier ergänzen. Fotos aus dem privaten Speicher bleiben verknüpft.')
+ link(panel,'Meine Anzeigen verlängern','https://www.kleinanzeigen.de/m-meine-anzeigen.html')
+ const history=node(panel,'div','')
+ btn(panel,'Alle gespeicherten Versionen',run(async()=>{
+ history.replaceChildren()
+ let offset=0
+ const more=async()=>{
+ const page=await api('/rest/v1/fundus_ka_archive?select=snapshot_id,item_id,title,saved_at,revision&order=snapshot_id.desc&offset='+offset+'&limit=30')
+ if(!session||!history.isConnected)return
+ if(!page.length)node(history,'p','Keine weiteren Versionen.')
+ for(const a of page){
+ const line=node(history,'details','')
+ node(line,'summary',a.title+' · '+new Date(a.saved_at).toLocaleString('de-DE')+' · Stand '+a.revision)
+ line.ontoggle=async()=>{
+ if(!line.open||line.childElementCount>1)return
+ const out=node(line,'div','Lädt …')
+ try{
+ const [entry]=await api('/rest/v1/fundus_ka_archive?select=snapshot&snapshot_id=eq.'+Number(a.snapshot_id))
+ if(!out.isConnected||!session)return
+ const x=unpack(entry.snapshot),l=ka(x)
+ out.replaceChildren()
+ const text=l.kaText||x.note||''
+ node(out,'h3',x.title)
+ node(out,'p',[l.state,l.priceType==='Zu verschenken'?l.priceType:x.price!=null?money(x.price)+(l.vb?' VB':l.priceType==='Festpreis'?' Festpreis':''):'Preis offen',x.detail,l.kaInfo,l.adId?'ID '+l.adId:'',l.posted?'Eingestellt '+date(l.posted):'',l.end?(l.estimated?'Geschätzt bis ':'Bis ')+date(l.end):''].filter(Boolean).join(' · '))
+ const content=node(out,'p',text||'In dieser Fassung fehlt der Beschreibungstext.');content.style.whiteSpace='pre-wrap'
+ const actions=node(out,'div','');actions.className='row'
+ btn(actions,'Titel kopieren',()=>copy(x.title))
+ if(text)btn(actions,'Beschreibung kopieren',()=>copy(text))
+ if(valid(l.url))link(actions,'Alte Anzeige',l.url)
+ const live=items.find(y=>y.id===a.item_id)
+ if(live&&!sold(live)&&live.stage!=='Reserviert'&&!live.links.some(z=>['Reserviert','Verkauft'].includes(z.state))){
+ btn(actions,'In Fundus bearbeiten',()=>quick(live,'listing'))
+ if(!live.links.some(z=>z.name==='Kleinanzeigen'&&active(z)))link(actions,'Neu einstellen','https://www.kleinanzeigen.de/p-anzeige-aufgeben.html')
+ else node(out,'small','Vor dem erneuten Einstellen prüfen, ob die bisherige Anzeige beendet ist. Status in Fundus aktualisieren.')
+ }
+ const pics=node(out,'div','');pics.className='row'
+ x.photos.forEach((path,i)=>{
+ const block=node(pics,'div','')
+ photo(block,path)
+ btn(block,'Bild '+(i+1)+' laden',run(async()=>{
+ const resp=await fetch(await source(path))
+ if(!resp.ok)throw Error('Bild nicht verfügbar.')
+ const key=a.snapshot_id,blob=await resp.blob(),anchor=document.createElement('a')
+ anchor.href=URL.createObjectURL(blob);anchor.download='Anzeige-'+key+'-'+(i+1)+(blob.type==='image/avif'?'.avif':'.jpg')
+ anchor.click();setTimeout(()=>URL.revokeObjectURL(anchor.href),30000)
+ }))
+ })
+ }catch{out.textContent='Version konnte nicht geladen werden. Bitte Archiv erneut öffnen.'}
+ }
+ }
+ offset+=page.length
+ if(page.length===30){const b=btn(history,'Ältere Stände',run(async()=>{b.remove();await more()}))}
+ }
+ await more()
+ }))
+ for(const x of rows.sort((a,b)=>(ka(a).end||'9999').localeCompare(ka(b).end||'9999'))){
+ const l=ka(x)
+ const item=node(panel,'details','')
+ node(item,'summary',x.title+' · '+(!canExtend(x)?l.state:!l.end?'Datum fehlt':(l.estimated?'ca. ':'')+date(l.end)+(l.end<day()?' · Ablauf prüfen':soon(x)?' · Jetzt prüfen':'')))
+ const missing=!(l.kaText||x.note||'').trim()
+ node(item,'p',[missing?'Beschreibung fehlt':l.kaText?'Anzeigentext hinterlegt':'Nur Fundus-Text vorhanden',x.photos.length===1?'1 Foto · Vollständigkeit prüfen':x.photos.length+' Fotos',l.adId?'ID '+l.adId:''].filter(Boolean).join(' · '))
+ if(valid(l.url))link(item,'Original öffnen',l.url)
+ btn(item,'Text und Frist bearbeiten',()=>{quick(x,'listing');$('kaText').scrollIntoView({block:'center'})})
+ btn(item,'Fotos ergänzen',()=>quick(x,'basic'))
+ }
+}
+
 function render(){
+ kaPanel()
  $('calculator').hidden=!(mode==='druck'||(mode==='home'&&area==='Finanzen'))
  window.denim?.sync()
  $('new').lastChild.textContent=area==='Werkstatt'?'Hose':'Artikel'
@@ -896,6 +981,15 @@ function market(name,old){
  let state=field('Status','select');options(state,['Nicht inseriert','Entwurf','Online','Reserviert','Verkauft','Beendet']);state.value=old?.state||'Nicht inseriert'
  let url=field('Anzeigenlink','url');url.value=old?.url||'';url.placeholder='https://…'
  const ka=name==='Kleinanzeigen'
+ let kaText,kaInfo,kaVB
+ if(ka){
+ const label=node(f,'label','Originalbeschreibung für das Archiv')
+ kaText=node(label,'textarea','');kaText.id='kaText';kaText.rows=5;kaText.value=old?.kaText||''
+ kaText.placeholder='Hier den kompletten Anzeigentext einfügen. Leer bleibt der Fundus-Text als Vorlage.'
+ kaInfo=field('Kategorie, Zustand, Versand und weitere Angaben');kaInfo.value=old?.kaInfo||''
+ kaVB=field('Preisart','select');options(kaVB,['Festpreis','VB','Zu verschenken'],'Offen');kaVB.value=old?.priceType||(old?.vb?'VB':'')
+ node(f,'small','Beim Speichern wird eine private Version angelegt. Bei jeder Änderung auf Kleinanzeigen auch hier aktualisieren.')
+ }
  let posted=ka?field('Eingestellt am','date'):null
  if(ka&&old?.adId)node(f,'small','Anzeigen-ID '+old.adId+(old.vb?' · VB beim Import':''))
  if(ka){posted.max=day();posted.value=old?.posted||''}
@@ -914,10 +1008,10 @@ function market(name,old){
  }
  let check=btn(f,old?.date?'Stand '+new Date(old.date).toLocaleDateString('de-DE')+' · Heute geprüft':'Heute geprüft',()=>{f.checked=true;check.textContent='✓ Heute geprüft'})
  f.read=()=>{
- if(!state.selectedIndex&&!url.value&&!end.value&&!posted?.value)return null
+ if(!state.selectedIndex&&!url.value&&!end.value&&!posted?.value&&!(ka&&(kaText.value||kaInfo.value||kaVB.value)))return null
  let key=name||platformName(custom.value)
  if(!key||state.selectedIndex<=0||url.value&&!valid(url.value))throw Error('Bitte Plattform, Status und ggf. gültigen https-Link prüfen.')
- return {...((ka||name==='Vinted')&&old?.url===url.value?{seller:old.seller,adId:old.adId,vb:old.vb}:{}),name:key,state:state.value,url:url.value,end:dueDate(),...(ka?{posted:posted.value,estimated:!!posted.value&&!end.value}:{}),date:!f.checked&&old?.state===state.value&&old.url===url.value?old.date:Date.now()}
+ return {...((ka||name==='Vinted')&&old?.url===url.value?{seller:old.seller,adId:old.adId,vb:old.vb}:{}),name:key,state:state.value,url:url.value,end:dueDate(),...(ka?{kaText:kaText.value,kaInfo:kaInfo.value,priceType:kaVB.value,vb:kaVB.value==='VB',posted:posted.value,estimated:!!posted.value&&!end.value}:{}),date:!f.checked&&old?.state===state.value&&old.url===url.value?old.date:Date.now()}
  }
  state.onchange=()=>{
  const states=[...$('markets').querySelectorAll('select')].map(s=>s.value)
