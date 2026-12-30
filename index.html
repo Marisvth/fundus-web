@@ -153,14 +153,41 @@ header{gap:8px}nav a{padding:8px 4px}#dock{position:fixed;bottom:0;left:0;right:
  #vQueue .row,#vContent .row{flex-wrap:wrap;margin-top:8px}
  #vQueue img{width:64px;height:76px;object-fit:cover;border-radius:8px}
  #vPreview{margin-top:10px}
+ #inbox{margin:16px 0;padding:clamp(12px,3vw,24px);background:#123d3b;color:white;border-radius:20px;overflow-wrap:anywhere}
+ #inbox h2{color:white;margin:3px 0;font-size:clamp(21px,4vw,27px);letter-spacing:-.7px}
+ #inbox>.row small{color:#a7ead1;letter-spacing:1.6px;font-weight:700;font-size:11px}
+ #inbox .row{flex-wrap:wrap;gap:8px}#ibOpen{background:#baf3ce;color:#123d3b;border:0}
+ #ibTotal,#ibStatus{font-size:14px;color:#c4e6df}#ibStatus:empty{display:none}
+ #ibOptions{margin:12px 0 0;padding:10px 12px;color:#193e37;background:#edf8f3;border:0}
+ #ibOptions summary{font-size:14px;color:inherit}#ibOptions label{display:flex;align-items:center;gap:10px}
+ #ibAuto{width:20px;height:20px;flex-shrink:0;accent-color:#147656}
+ .ibCard{background:white;color:#153a35;padding:12px;margin-top:12px;border-radius:14px}
+ .ibCard button,#ibOptions button{white-space:normal;height:auto;max-width:100%}
+ .ibStrip{display:flex;overflow:auto;gap:7px;margin:12px 0}
+ .ibStrip img,.ibPair img{width:62px;height:76px;object-fit:contain;background:#eef2f1;border-radius:8px}
+ .ibGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:10px;margin:12px 0}
+ .ibGroup{background:#f0f5f2;padding:10px;min-width:0;border-radius:12px}
+ .ibPair{display:grid;grid-template-columns:62px minmax(0,1fr);align-items:center;gap:7px;margin-top:8px}
+ .ibPair img{cursor:zoom-in}.ibGroup select{min-width:0;width:100%;font-size:14px;padding:6px}
+ #ibJump{margin-bottom:10px;white-space:normal}
  </style></head><body>
 <header><div class="logo"><i data-icon="box"></i>Fundus</div><nav id="nav"></nav><div class="row"><button id="reload" aria-label="Bestand neu laden" hidden data-icon="refresh"></button><button id="logout" hidden>Abmelden</button></div></header>
 <p id="msg" role="status"></p>
-<section class="panel" id="login" hidden><div class="art" aria-hidden="true"><i data-icon="auto"></i><i data-icon="mode"></i><i data-icon="box"></i></div><h1>Fundus</h1><p>Dein Lager, deine Werkstatt und deine Verkäufe. Erfasse Artikel am Handy und arbeite am PC weiter.</p><button class="primary" id="google">Mit Google anmelden</button><small>Privater Bestand · Fundus 3.10</small></section>
+<section class="panel" id="login" hidden><div class="art" aria-hidden="true"><i data-icon="auto"></i><i data-icon="mode"></i><i data-icon="box"></i></div><h1>Fundus</h1><p>Dein Lager, deine Werkstatt und deine Verkäufe. Erfasse Artikel am Handy und arbeite am PC weiter.</p><button class="primary" id="google">Mit Google anmelden</button><small>Privater Bestand · Fundus 4.1</small></section>
 <main id="home" hidden>
 <section id="dashboard"><div id="dock" role="group" aria-label="Bereiche"></div>
 <div class="row spread hero"><div><h1 id="heading"></h1><p class="muted" id="sub"></p></div><div class="row"><button id="new" data-icon="plus">Artikel</button><button class="primary" id="snap" aria-label="Fotos als Artikel erfassen" data-icon="camera">Fotos</button></div></div>
-<div class="stats" id="stats"></div>
+<section id="inbox" hidden>
+ <div class="row spread"><div><small>VINTED · FOTOEINGANG</small><h2>Warteschlange</h2><span id="ibTotal"></span></div>
+ <button type="button" id="ibOpen">Fotos auswählen</button></div>
+ <input type="file" id="ibFiles" multiple accept="image/*" hidden>
+ <details id="ibOptions"><summary>Stapel hochladen & PC einrichten</summary>
+ <p id="ibCount"></p><div class="row"><button id="ibSend" class="primary" hidden></button><button id="ibReset" hidden>Auswahl leeren</button></div>
+ <label><input type="checkbox" id="ibAuto"> Auf diesem Gerät automatisch sortieren</label>
+ <small>Fundus am PC im Vordergrund offen lassen. Die Bildanalyse läuft hier im Browser. Beim ersten Start lädt er das Modell von Hugging Face und die Software von jsDelivr. Am besten WLAN nutzen.</small>
+ </details>
+ <p id="ibStatus" role="status"></p><div id="ibList"></div>
+ </section><div class="stats" id="stats"></div>
 <small id="hint"></small><button class="dark" id="calculator" hidden>3D-Druck kalkulieren</button><details id="agenda" hidden></details><div class="tools"><input type="search" id="search" placeholder="Suchen …" aria-label="Suche"><button id="filters" aria-expanded="false" aria-controls="options" data-icon="filter">Filter</button><button id="layout" aria-label="Listenansicht"></button></div>
  <div id="options" hidden><select id="type" aria-label="Kategorie"></select><select id="platform" aria-label="Plattform"></select><select id="sorting" aria-label="Sortierung"><option>Standard</option><option value="name">Name A–Z</option><option value="place">Lagerort</option><option value="high">Preis absteigend</option><option value="low">Preis aufsteigend</option></select></div>
  <div class="row"><small id="scope"></small><button id="clear" hidden>Filter löschen</button></div>
@@ -170,7 +197,7 @@ header{gap:8px}nav a{padding:8px 4px}#dock{position:fixed;bottom:0;left:0;right:
 <section id="capture" hidden><button class="close">← Zurück</button><div class="panel"><h2>Fotos in Artikel umwandeln</h2><p class="muted">Jedes Bild wird ein eigener Artikel. Namen kannst du später am PC ergänzen. Für mehrere Ansichten eines Artikels nutze „+ Artikel“.</p>
 <label>Bereich<select id="batchType"></select></label><div class="row"><label class="btn primary" data-icon="camera">Kamera<input hidden id="camera" type="file" accept="image/*" capture="environment"></label><label class="btn">Fotomediathek<input id="gallery" hidden type="file" accept="image/*" multiple></label></div><div id="queue"></div><button id="upload" class="dark" hidden></button></div></section>
 <form hidden id="editor"><div class="row spread"><button type="button" class="close">← Zurück</button><h2 id="editorTitle"></h2></div>
-<div id="jumps"></div><div class="panel" id="basic"><div id="photosView" class="row"></div><button hidden id="showPair" type="button">Vorher & Nachher vergleichen</button><div class="row"><label class="btn" data-icon="camera">Kamera<input hidden id="singleCam" type="file" accept="image/*" capture="environment"></label><label class="btn">Fotomediathek<input hidden id="singleFiles" type="file" accept="image/*" multiple></label></div>
+<button type="button" id="ibJump">Mehrere Artikel · Zur Warteschlange</button><div id="jumps"></div><div class="panel" id="basic"><div id="photosView" class="row"></div><button hidden id="showPair" type="button">Vorher & Nachher vergleichen</button><div class="row"><label class="btn" data-icon="camera">Kamera<input hidden id="singleCam" type="file" accept="image/*" capture="environment"></label><label class="btn">Fotomediathek<input hidden id="singleFiles" type="file" accept="image/*" multiple></label></div>
 <label>Kategorie<select id="kind"></select></label><div id="vBox" hidden>
  <label>Für Vinted vorbereiten<select id="vType"></select></label>
  <div id="vFields" hidden>
@@ -268,7 +295,7 @@ async function saveSession(data){
  if(memoryOnly&&!saved)$('msg').textContent='Browser-Speicher nicht verfügbar. Anmeldung nur bis zum Schließen gültig.'
 }
 async function clearSession(){
- window.denim?.clear()
+ window.fotoBoard?.clear();window.denim?.clear()
  session=null;items=[];editing=null
  try{localStorage.setItem(sk,'null')}catch{}
  $('zoom').close();$('big').removeAttribute('src');$('balance').textContent=$('progress').textContent=$('goal').textContent='';$('steps').replaceChildren();$('suggest').replaceChildren();signed.clear();back();$('reload').hidden=true;$('markets').replaceChildren();$('copyText').textContent='';$('downloads').replaceChildren();$('search').value=''
@@ -524,11 +551,15 @@ $('kind').addEventListener('change',()=>{
  $('vType').value=vKinds.includes(k)&&(!editing||$('vType').value)?k:''
  update()
 })
-function vShow(box,x,v,saved){
- box.replaceChildren()
+function vText(x,v){
  const name=x.title===blank?[v.brand,v.type,v.color,x.detail].filter(Boolean).join(' · '):x.title
  const info=[['Marke',v.brand],['Farbe',v.color],['Größe / Maße',x.detail],['Zustand',v.condition]]
  const desc=[x.note?.startsWith('Ich verkaufe ')?'':'Ich verkaufe '+[v.brand,v.type].filter(Boolean).join(' ')+'.',...info.filter(([k,a])=>a&&!x.note?.includes(k+': '+a)).map(([k,a])=>k+': '+a),x.note].filter(Boolean).join('\n')
+ return {name,info,desc}
+}
+function vShow(box,x,v,saved){
+ box.replaceChildren()
+ const {name,info,desc}=vText(x,v)
  node(box,'b',name)
  node(box,'p',desc)
  const ids=(x.photos||[]).flatMap((_,i)=>x.roles?.[i]==='Vorher'?[]:[i])
@@ -567,8 +598,9 @@ function vQueue(base){
  if(q.hidden)return
  node(q,'summary','Für Vinted vorbereitet · '+rows.length)
  node(q,'p','Nur in Fundus gespeichert. Übertrage Fotos und Text und speichere den Entwurf auf Vinted.')
+ const selectExport=window.fotoBoard?.exportPanel(q,rows)
  for(const x of rows){
- const card=node(q,'section','')
+ const card=node(q,'section','');selectExport?.(card,x)
  const i=x.photos.findIndex((_,j)=>x.roles?.[j]!=='Vorher')
  if(i>=0)photo(card,x.photos[i])
  const body=node(card,'div','');vShow(body,x,x.meta.vintedDraft,true)
@@ -760,7 +792,8 @@ function render(){
  $('calculator').hidden=!(mode==='druck'||(mode==='home'&&area==='Finanzen'))
  window.denim?.sync()
  $('new').lastChild.textContent=area==='Werkstatt'?'Hose':'Artikel'
- let base=items.filter(x=>allowed.includes(x.kind)),old=$('platform').value
+ window.fotoBoard?.draw()
+ let base=items.filter(x=>!x.meta?.inbox&&allowed.includes(x.kind)),old=$('platform').value
  preparation(base);options($('platform'),[...new Set([...platforms,...base.flatMap(x=>x.links.map(l=>l.name))])],'Alle Plattformen')
  $('platform').value=old;if($('platform').selectedIndex<0)$('platform').value=''
  let data=base.filter(x=>(!$('type').value||x.kind===$('type').value)&&(!$('platform').value||x.links.some(l=>l.name===$('platform').value))&&[x.title,x.detail,x.note,x.kind,x.place,x.work?.textile,x.meta?.printing?.spool].join(' ').toLowerCase().includes($('search').value.toLowerCase()))
@@ -887,7 +920,7 @@ function run(fn){return async e=>{e?.preventDefault();if(busy)return;busy=true;$
 try{await fn()}catch(err){$('msg').textContent=err.message;scrollTo(0,0)}finally{busy=false;document.body.inert=false}}}
 let checkingStock=false
 async function syncStock(){
- const ready=()=>!demo&&session&&!document.hidden&&!busy&&!$('home').hidden&&!$('dashboard').hidden&&!document.querySelector('dialog[open]')&&!$('prepare39').querySelector('input:checked')
+ const ready=()=>!window.fotoBoard?.dirty&&!demo&&session&&!document.hidden&&!busy&&!$('home').hidden&&!$('dashboard').hidden&&!document.querySelector('dialog[open]')&&!$('prepare39').querySelector('input:checked')
  if(checkingStock||!ready())return
  checkingStock=true
  const before=items
@@ -1143,7 +1176,7 @@ function pics(){
 }
 $('singleFiles').onchange=$('singleCam').onchange=e=>{pendingPics.push(...e.target.files);e.target.value='';pics()}
 function edit(x){
- roles=[...(x?.roles||[])];editing=x;page('editor');$('editor').reset();$('editorTitle').textContent=x?'Artikel bearbeiten':'Neu anlegen'
+ $('ibJump').hidden=!!x||area!=='Bestand';roles=[...(x?.roles||[])];editing=x;page('editor');$('editor').reset();$('editorTitle').textContent=x?'Artikel bearbeiten':'Neu anlegen'
  for(let k of ['title','note','price','cost','material','place','detail','sold','received'])$(k).value=x?.[k]??''
  if($('title').value===blank)$('title').value=''
  $('kind').value=x?.kind||(area==='Werkstatt'?'Custom-Hose':$('type').value||allowed[0]);$('stage').value=x?.stage||'Entwurf'
@@ -1224,4 +1257,4 @@ start().catch(err=>{
  }else{$('login').hidden=false;$('msg').textContent=err.message}
  }else $('msg').textContent=err.message
 })
-</script><script src="studio35.js?v=39"></script></body></html>
+</script><script src="studio35.js?v=39"></script><script src="board411.js"></script></body></html>
