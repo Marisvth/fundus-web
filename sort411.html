@@ -1,0 +1,28 @@
+<!doctype html><meta charset="utf-8"><title>Fundus · Lokale Fotoanalyse</title>
+<script type="module">
+const model='Xenova/clip-vit-base-patch32'
+let clip,processor,words,Raw
+async function setup(labels){
+ const lib=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js')
+ lib.env.allowLocalModels=false
+ lib.env.useBrowserCache=false
+ lib.env.backends.onnx.wasm.numThreads=1
+ lib.env.backends.onnx.wasm.proxy=false
+ Raw=lib.RawImage
+ const tokenizer=await lib.AutoTokenizer.from_pretrained(model)
+ words=tokenizer(labels.map(x=>'a product photo of '+x),{padding:true,truncation:true})
+ processor=await lib.AutoProcessor.from_pretrained(model)
+ clip=await lib.CLIPModel.from_pretrained(model,{device:'wasm',dtype:'q8'})
+}
+onmessage=async e=>{
+ if(e.source!==parent)return
+ const {id,labels,pixels,w,h}=e.data
+ try{
+ if(!clip)await setup(labels)
+ const input=await processor(new Raw(new Uint8ClampedArray(pixels),w,h,3))
+ const {image_embeds,logits_per_image}=await clip({...words,...input})
+ parent.postMessage({id,vector:Array.from(image_embeds.data),scores:Array.from(logits_per_image.data)},'*')
+ }catch(err){parent.postMessage({id,error:true},'*')}
+}
+parent.postMessage({ready:true},'*')
+</script>
