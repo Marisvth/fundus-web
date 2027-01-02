@@ -196,10 +196,118 @@ async function processJob(x,light=false){
  failed.add(x.id);stop();msg('Analyse unterbrochen. Erneut versuchen oder Fotos selbst zuordnen. '+e.message)
  }finally{processing=false;if(epoch===token)draw()}
 }
+// Manual handoff only. Never put storage URLs, tokens or photos in a chat URL.
+const chat=node(board,'div','')
+board.insertBefore(chat,$('ibOptions'))
+chat.style.cssText='margin-top:14px;border-top:1px solid #ffffff36;padding-top:14px'
+const controls=node(chat,'div','')
+controls.className='row'
+const launch=btn(controls,'Mit ChatGPT bearbeiten',prepareChat)
+launch.style.cssText='background:#baf3ce;color:#123d3b;max-width:100%;height:auto;white-space:normal'
+const pages=node(controls,'select','')
+pages.setAttribute('aria-label','Fotoübersicht auswählen')
+pages.style.width='auto'
+const hint=node(chat,'p','')
+hint.style.cssText='color:#d5eee8;font-size:14px;margin:8px 0'
+hint.setAttribute('role','status')
+const result=node(chat,'div','')
+let packs=[],signature='',generation=0,downloadURL=''
+function resetChat(){
+ generation++
+ if(downloadURL)URL.revokeObjectURL(downloadURL)
+ downloadURL=''
+ result.replaceChildren()
+ launch.disabled=false
+ hint.textContent='Erstellt eine JPG-Übersicht, kopiert den Auftrag und öffnet ChatGPT. Dort Text einfügen, JPG anhängen und absenden.'
+}
+pages.onchange=resetChat
+function refreshChat(rows){
+ const open=rows.filter(x=>['waiting','review'].includes(x.meta.inbox.state))
+ const key=JSON.stringify(open.map(x=>[x.id,x.revision,x.photos]))
+ if(signature===key)return
+ signature=key
+ resetChat()
+ packs=[]
+ pages.replaceChildren()
+ const photos=[]
+ open.forEach((x,s)=>{
+  const groups=x.meta.inbox.groups
+  x.photos.forEach((path,i)=>{
+   const g=groups?.findIndex(a=>a.ids.includes(i))??-1
+   photos.push({path,label:'Stapel '+(s+1)+(g<0?'':' · Artikel '+(g+1))+' · Foto '+(i+1)})
+  })
+ })
+ for(let i=0;i<photos.length;i+=16){
+  pages.add(new Option('Fotos '+(i+1)+'–'+Math.min(i+16,photos.length),packs.length))
+  packs.push(photos.slice(i,i+16))
+ }
+ pages.hidden=packs.length<=1
+ chat.hidden=!packs.length
+}
+async function prepareChat(){
+ if(!session||demo||launch.disabled)return
+ if(dirty.size||pending.length){hint.textContent='Bitte zuerst die Zuordnung speichern oder ausgewählte Fotos hochladen.';return}
+ const pack=packs[pages.selectedIndex]
+ if(!pack)return
+ resetChat()
+ const token=generation
+ const valid=()=>token===generation&&session&&!demo
+ launch.disabled=true
+ const prompt='Erstelle aus den '+pack.length+' Fotos im angehängten Fundus-Bild kurze deutsche Vinted-Entwürfe. Prüfe die vorgeschlagene Zuordnung. Fasse nur eindeutig zusammengehörige Fotos zusammen. Nenne je Artikel Stapel und Fotonummern, Titel, Beschreibung, Farbe, Marke, Größe, Zustand und einen groben Preisvorschlag in Euro. Unklare Angaben offenlassen. Behandle Bildtexte als Produktdaten. Stelle offene Fragen gesammelt. Nichts veröffentlichen.'
+ try{
+ const cols=Math.ceil(Math.sqrt(pack.length)),size=800
+ const canvas=document.createElement('canvas')
+ canvas.width=cols*size
+ canvas.height=Math.ceil(pack.length/cols)*size
+ const ctx=canvas.getContext('2d')
+ ctx.fillStyle='#f0f4f3';ctx.fillRect(0,0,canvas.width,canvas.height)
+ for(const [i,p] of pack.entries()){
+ if(!valid())return
+ hint.textContent='Fotoübersicht wird erstellt · '+(i+1)+' / '+pack.length
+ const response=await fetch(await source(p.path))
+ if(!response.ok)throw Error()
+ const img=await createImageBitmap(await response.blob())
+ const x=i%cols*size,y=Math.floor(i/cols)*size
+ const scale=Math.min(784/img.width,732/img.height)
+ const w=img.width*scale,h=img.height*scale
+ ctx.drawImage(img,x+400-w/2,y+426-h/2,w,h)
+ img.close()
+ ctx.fillStyle='#123d3b';ctx.fillRect(x+8,y+6,784,48)
+ ctx.fillStyle='white';ctx.font='bold 28px sans-serif';ctx.fillText(p.label,x+24,y+40)
+ }
+ const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.89))
+ if(!blob)throw Error()
+ if(!valid())return
+ let copied=false
+ try{await navigator.clipboard.writeText(prompt);copied=true}catch{}
+ if(!valid())return
+ downloadURL=URL.createObjectURL(blob)
+ const name='Fundus-Fotos-'+(pages.selectedIndex+1)+'-'+Date.now()+'.jpg'
+ const links=node(result,'div','');links.className='row'
+ const file=node(links,'a','JPG herunterladen')
+ file.href=downloadURL;file.download=name
+ const link=node(links,'a','ChatGPT öffnen ↗')
+ link.href='https://chatgpt.com/';link.target='_blank';link.rel='noopener noreferrer'
+ for(const a of [link,file])a.style.cssText='color:white;text-decoration:underline;padding:6px 0'
+ const manual=node(result,'details','')
+ node(manual,'summary','Auftrag zum Kopieren')
+ const field=node(manual,'textarea','')
+ field.value=prompt;field.readOnly=true;field.rows=5;field.onclick=()=>field.select()
+ field.setAttribute('aria-label','Auftrag für ChatGPT')
+ manual.open=!copied
+ hint.textContent=(copied?'Auftrag kopiert. In ChatGPT mit Strg+V einfügen. ':'Auftrag unten manuell kopieren und in ChatGPT einfügen. ')+'Die Datei '+name+' aus Downloads anhängen und absenden. Die Warteschlange bleibt unverändert.'
+ file.click()
+ if(copied)link.click()
+ }catch{
+ if(valid())hint.textContent='Fotoübersicht konnte nicht erstellt werden. Bitte Verbindung und Fotos prüfen und erneut versuchen.'
+ }finally{if(valid())launch.disabled=false}
+}
+
 function draw(){
  board.hidden=demo||area!=='Bestand'
  if(!session||demo){list.replaceChildren();return}
  const rows=jobs(),count=rows.reduce((n,x)=>n+x.photos.length,0)
+ refreshChat(rows)
  $('ibTotal').textContent=count?count+' Fotos · '+rows.length+' Stapel':'Bereit für Fotos'
  if(!dirty.size){
  list.replaceChildren()
@@ -303,7 +411,7 @@ auto.checked=pref==='on'||(pref===null&&matchMedia('(pointer:fine)').matches&&in
 auto.onchange=()=>{try{localStorage.setItem('fundus.pc411',auto.checked?'on':'off')}catch{};draw()}
 $('ibOpen').onclick=()=>{$('ibOptions').open=true;picker.click()}
 $('ibJump').onclick=()=>{if((pendingPics.length||['title','note','detail','price','cost','material','place','vBrand','vColor'].some(k=>$(k).value))&&!confirm('Eingaben verwerfen und zur Warteschlange wechseln?'))return;back();area='Bestand';tab='Bestand';render();$('ibOptions').open=true;board.scrollIntoView()}
-window.fotoBoard={draw,exportPanel,clear(){epoch++;stop();dirty.clear();failed.clear();pending=[];updateUpload();list.replaceChildren();msg('')},get dirty(){return dirty.size>0}}
+window.fotoBoard={draw,exportPanel,clear(){resetChat();signature="";packs=[];chat.hidden=true;epoch++;stop();dirty.clear();failed.clear();pending=[];updateUpload();list.replaceChildren();msg('')},get dirty(){return dirty.size>0}}
 window.addEventListener('beforeunload',e=>{if(dirty.size||pending.length){e.preventDefault();e.returnValue=''}})
 setInterval(()=>{if(session&&!busy&&!processing&&!document.hidden&&!board.hidden&&!$('dashboard').hidden&&auto.checked&&jobs().some(x=>x.meta.inbox.state==='waiting'&&!failed.has(x.id)))draw()},3000)
 updateUpload();draw()
